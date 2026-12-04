@@ -13,8 +13,12 @@ import * as H from './pages/Help'
 import Finals from './pages/Finals'
 import Courses from './pages/Courses'
 import * as X from './pages/More'
+import { Support, MyClasses, ClassDetail } from './pages/StudentHub'
 
 const routes: Record<string, ComponentType> = {
+  '/help/support': Support,
+  '/classes': MyClasses,
+  '/classes/:code': ClassDetail,
   '/academics/grades': A.Grades,
   '/academics/enrollment': A.Enrollment,
   '/academics/verification': A.Verification,
@@ -83,3 +87,4 @@ export default function App() {
     </StoreProvider>
   )
 }
+

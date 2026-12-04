@@ -485,3 +485,74 @@ details[open]:last-of-type summary { padding-bottom: 14px; }
 .home-resources { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-top: 1px solid var(--line); padding-top: 20px; }
 .home-resources strong { margin-right: auto; }
 @media (max-width: 820px) { .resource-controls, .resource-grid { grid-template-columns: 1fr; } }
+
+/* A calm front door: two paths, today's classes, and details on request. */
+.student-home { max-width: 1000px; margin: 14px auto 0; }
+.hub-welcome { margin-bottom: 30px; }
+.hub-welcome h1 { font-size: clamp(30px, 4vw, 40px); margin: 8px 0; letter-spacing: -.025em; }
+.hub-welcome > p { color: var(--muted); font-size: 17px; }
+.hub-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 38px; }
+.hub-path { display: flex; gap: 16px; align-items: center; padding: 25px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+.hub-path:hover { border-color: var(--red); text-decoration: none; }
+.hub-path > svg:first-child { color: var(--red); }
+.hub-path > svg:last-child { margin-left: auto; color: var(--muted); }
+.hub-path strong { display: block; font-size: 18px; }
+.hub-path small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.hub-today { margin-bottom: 24px; }
+.today-agenda { margin: 0; padding: 0; list-style: none; }
+.today-agenda > li { display: flex; align-items: center; gap: 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+.agenda-time { display: flex; flex-direction: column; width: 92px; flex: none; font-size: 14px; }
+.agenda-time > span { color: var(--muted); font-size: 12px; }
+.agenda-course { display: flex; flex: 1; flex-direction: column; gap: 4px; color: var(--ink); }
+.agenda-course strong { font-size: 16px; }
+.agenda-help { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; white-space: nowrap; }
+.hub-review { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 0 26px; }
+.hub-review > summary { cursor: pointer; padding: 17px 0; font-weight: 600; }
+.hub-review > summary > span:first-child { margin-right: 16px; }
+.hub-review ul { margin: 0; padding: 0 0 12px; list-style: none; }
+.hub-review li > a { display: flex; align-items: center; gap: 14px; padding: 12px 0; flex-wrap: wrap; }
+.hub-review li > a > span { color: var(--muted); font-size: 13px; }
+.hub-review li > a > svg { margin-left: auto; }
+.hub-admin { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 0 0 20px; font-size: 13px; }
+.hub-admin > span { color: var(--muted); margin-right: auto; }
+.hub-empty { padding: 22px 0; color: var(--muted); }
+.support-finder { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 24px; padding: 0 0 8px; }
+.support-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.support-result { display: flex; flex-direction: column; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.support-result > a { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; font-weight: 600; }
+.hub-eyebrow { color: var(--muted); font-size: 12px; font-weight: 600; }
+.support-next { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 24px; }
+.support-next p { color: var(--muted); }
+.my-class-list { display: flex; flex-direction: column; }
+.my-class { display: flex; gap: 20px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); color: var(--ink); }
+.my-class > svg { color: var(--red); }
+.my-class > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 6px; }
+.my-class strong { font-size: 18px; }
+.my-class small { color: var(--muted); }
+.my-class:hover { text-decoration: none; color: var(--red); }
+.class-open { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.course-demo-note { color: var(--muted); font-size: 13px; max-width: 80ch; }
+.class-workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.course-panel { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.course-facts { margin: 0; width: 100%; }
+.course-facts > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.course-facts dt { font-size: 13px; color: var(--muted); }
+.course-facts dd { margin: 0; }
+.course-facts dd p + p { margin-top: 12px; }
+.course-help-links, .office-session { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.office-session .button { white-space: normal; text-align: left; }
+@media (min-width: 1500px) { .student-home { margin-left: 0; } }
+@media (max-width: 820px) {
+  .hub-paths, .support-finder, .support-results, .class-workspace { grid-template-columns: 1fr; }
+  .hub-paths { gap: 12px; margin-bottom: 28px; }
+  .hub-path { padding: 20px; }
+  .today-agenda > li { gap: 12px; align-items: flex-start; }
+  .agenda-time { width: 76px; }
+  .agenda-help { display: none; }
+  .hub-review > summary > span { display: block; }
+  .hub-admin > span { width: 100%; }
+  .my-class { gap: 14px; }
+  .my-class strong { font-size: 16px; }
+  .class-open { font-size: 0; }
+  .course-facts > div { grid-template-columns: 1fr; gap: 5px; }
+}
