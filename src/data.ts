@@ -356,6 +356,7 @@ export const otherSites = [
   { label: 'Undergraduate catalog', href: 'https://coursecatalog.web.cmu.edu/' },
   { label: 'University Health Services', href: 'https://www.cmu.edu/health-services/' },
   { label: 'University policies', href: 'https://www.cmu.edu/policies/' },
-  { label: 'University Registrar', href: 'https://www.cmu.edu/es/' },
+  { label: 'University Registrar', href: 'https://www.cmu.edu/hub/registrar/index.html' },
   { label: 'Faculty course evaluations', href: 'https://www.cmu.edu/hub/fce/' },
 ]
+
