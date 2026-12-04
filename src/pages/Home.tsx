@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Compass } from 'lucide-react'
+import { ArrowRight, BookOpen, Compass, Sparkles } from 'lucide-react'
 import { fall2026, student, TODAY, type Day } from '../data'
+import { featureLog } from '../featureLog'
 import { useStore } from '../store'
 import { amountDue, minutes, shortDate, time } from '../utils'
 
@@ -38,5 +39,6 @@ export default function Home() {
     </section>
     {tasks.length > 0 && <details className="hub-review"><summary><span>{tasks.length} items to review</span><span className="muted small">Account & personal information</span></summary><ul>{tasks.map(t => <li key={t.to}><Link to={t.to}><strong>{t.title}</strong><span>{t.detail}</span><ArrowRight size={16} /></Link></li>)}</ul></details>}
     <nav className="hub-admin" aria-label="Common student tasks"><span>Looking for something else?</span><Link to="/schedule/registration">Registration</Link><Link to="/finances">Finances</Link><Link to="/documents">Documents</Link><Link to="/help/links">All resources →</Link></nav>
+    <details className="feature-log"><summary><span className="feature-log-icon"><Sparkles size={17} /></span><span><strong>New in this mockup</strong><small>Our feature tracker · {featureLog.filter(f => f.status === 'Prototype').length} prototypes, {featureLog.filter(f => f.status === 'Planned').length} planned</small></span><span className="feature-log-action">See changes <ArrowRight size={16} /></span></summary><div className="feature-log-body"><p>This is a design concept with fictional student and course data. “Prototype” means you can explore it here; “Planned” needs a real CMU integration.</p><ul>{featureLog.map(f => <li key={f.title}><span className={`feature-status ${f.status === 'Planned' ? 'is-planned' : ''}`}>{f.status}</span><span><strong>{f.to && f.to !== '/' ? <Link to={f.to}>{f.title}</Link> : f.title}</strong><small>{f.description}</small></span></li>)}</ul></div></details>
   </div>
 }
