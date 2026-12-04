@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useStore } from '../store'
 import { dining, housing, idCard, insurance } from '../data'
 import { money } from '../utils'
 import { External, Facts, Page, Section, Status } from '../components/ui'
@@ -76,20 +78,31 @@ export function Dining() {
 }
 
 export function IdCard() {
+  const { cardLost, set } = useStore()
+  const [confirming, setConfirming] = useState(false)
   return (
     <Page
       title="ID card"
       intro="Your card opens buildings, pays for meals and gets you on Pittsburgh Regional Transit for free."
-      actions={<button className="button button-quiet" onClick={() => alert('In the real SIO this deactivates your card right away.')}>Report lost card</button>}
+      actions={!cardLost && !confirming && <button className="button button-quiet" onClick={() => setConfirming(true)}>Report lost card</button>}
       notes={[
         { q: 'Replacing a card', a: <p>Report it lost first so nobody else can use it. Then get a new one at the <External href="https://www.cmu.edu/idplus/">ID card office</External> in the Cohon University Center. Replacements cost $25.</p> },
       ]}
     >
+      {confirming && (
+        <div className="confirm" role="alertdialog" aria-labelledby="lost-h" style={{ marginBottom: 20 }}>
+          <p id="lost-h"><strong>Turn off this card now?</strong> It stops working right away. Mobile ID keeps working. You can pick up a $25 replacement at the Cohon University Center.</p>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button className="button" onClick={() => { set({ cardLost: true }); setConfirming(false) }}>Turn off card</button>
+            <button className="button button-quiet" onClick={() => setConfirming(false)}>Keep card</button>
+          </div>
+        </div>
+      )}
       <Facts items={[
-        ['Status', <Status tone="good">{idCard.status}</Status>],
+        ['Status', cardLost ? <Status tone="due">Reported lost, turned off</Status> : <Status tone="good">{idCard.status}</Status>],
         ['Issued', idCard.issued],
         ['Mobile ID', idCard.mobileId ? 'Set up on your phone' : 'Not set up'],
-        ['Access', idCard.building],
+        ['Access', cardLost ? 'Pick up a replacement at the ID card office in the Cohon University Center' : idCard.building],
       ]} />
     </Page>
   )

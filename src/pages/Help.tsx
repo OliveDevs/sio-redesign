@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { contacts, documents, otherSites, student } from '../data'
-import { date } from '../utils'
+import { date, downloadSample } from '../utils'
 import { External, Notes, Page } from '../components/ui'
 import { resourceCategories, resourceCategory } from '../resources'
 
@@ -49,13 +49,7 @@ export function Documents() {
               <div className="muted small">{date(d.date)}, PDF, {d.size}</div>
             </div>
             <button className="text-button" onClick={() => {
-              const blob = new Blob([`SIO REDESIGN — SAMPLE ONLY\n\n${d.name}\nIssued: ${d.date}\n\nThis is a fictional demonstration file, not a CMU document or official record.\n`], { type: 'text/plain;charset=utf-8' })
-              const url = URL.createObjectURL(blob)
-              const a = document.createElement('a')
-              a.href = url
-              a.download = `sample-${d.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`
-              a.click()
-              setTimeout(() => URL.revokeObjectURL(url), 1000)
+              downloadSample(d.name, d.date)
             }}>Download sample<span className="visually-hidden">: {d.name}</span></button>
           </li>
         ))}

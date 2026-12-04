@@ -147,7 +147,7 @@ export default function Courses() {
                   </div>
                   <div className="num section-side">
                     <Status tone={seat.tone}>{seat.text}</Status>
-                    {clash && <div className="small" style={{ color: 'var(--red)' }}>Overlaps {clash}</div>}
+                    {clash && <div className="small" style={{ color: 'var(--red-ink)' }}>Overlaps {clash}</div>}
                     {inPlan
                       ? <span className="muted small">In your plan</span>
                       : plannedCodes.includes(c.code)
