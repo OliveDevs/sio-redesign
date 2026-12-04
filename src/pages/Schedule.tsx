@@ -105,13 +105,14 @@ export function Plan() {
     <Page
       title="Plan a spring schedule"
       intro="Try out combinations before you register. Nothing here signs you up for a class."
-      actions={<Link to="/schedule/courses" className="button button-quiet">Browse all courses</Link>}
+      actions={<><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer" className="button button-quiet">Review requirements in Stellic ↗</a><Link to="/schedule/courses" className="button button-quiet">Browse all courses</Link></>}
       notes={[
         { q: 'How registration works', a: <p>Plan your schedule, review it with your advisor, check your registration time, then register. Your time is on the <Link to="/schedule/registration">registration page</Link>.</p> },
         { q: 'Where the hours come from', a: <p>Hours a week and ratings are averages from past Faculty Course Evaluations for that course.</p> },
         { q: 'Summer courses', a: <p>Pick "Summer 1/All" as the semester. It covers both summer minis: Mini-5 is the first six weeks and Mini-6 the second.</p> },
       ]}
     >
+      <p className="planning-context">Start with Stellic to see which requirements you still need. Add possible courses here to compare times and units; confirm the final choices with your advisor before registering in SIO. This demo does not read your Stellic plan.</p>
       <div className="field" style={{ maxWidth: 560 }}>
         <label htmlFor="plan-q">Add a course</label>
         <input id="plan-q" className="input" placeholder="Course number or name, like 18-447 or architecture" value={q} onChange={e => setQ(e.target.value)} />
@@ -321,3 +322,4 @@ export function Dropped() {
     </Page>
   )
 }
+
