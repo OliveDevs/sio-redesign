@@ -1,0 +1,60 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { catalog, spring2027, spring2027Waitlist } from './data'
+
+// Demo state. Stored in localStorage so changes survive a reload; "Reset demo" clears it.
+type State = {
+  planned: string[]                 // course codes in the spring plan
+  registered: string[]              // spring 2027 registered course codes
+  waitlist: typeof spring2027Waitlist
+  paid: number                      // payments made in the demo
+  aidNonTuition: boolean
+  aidKeepCredit: boolean
+  pronouns: string
+  pronunciation: string
+}
+
+const initial: State = {
+  planned: ['18-341', '18-310', '21-260', '70-311', '05-391'],
+  registered: spring2027.map(c => c.code),
+  waitlist: spring2027Waitlist,
+  paid: 0,
+  aidNonTuition: true,
+  aidKeepCredit: false,
+  pronouns: 'she/her',
+  pronunciation: 'MY-uh oh-KAH-for',
+}
+
+const KEY = 'sio-redesign-demo'
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    return raw ? { ...initial, ...JSON.parse(raw) } : initial
+  } catch {
+    return initial
+  }
+}
+
+type Ctx = State & { set: (patch: Partial<State>) => void; reset: () => void }
+const StoreCtx = createContext<Ctx | null>(null)
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>(load)
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* storage unavailable */ }
+  }, [state])
+  const value: Ctx = {
+    ...state,
+    set: patch => setState(s => ({ ...s, ...patch })),
+    reset: () => setState(initial),
+  }
+  return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
+}
+
+export const useStore = () => {
+  const ctx = useContext(StoreCtx)
+  if (!ctx) throw new Error('useStore needs StoreProvider')
+  return ctx
+}
+
+export const findCourse = (code: string) => catalog.find(c => c.code === code)!
