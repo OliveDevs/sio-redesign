@@ -56,8 +56,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [])
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-  const help = sections.find(s => s.id === 'help')!
-  const main = sections.filter(s => s.id !== 'help')
+  const main = sections
 
   const navItem = (s: typeof sections[number]) => {
     const Icon = icons[s.id]
@@ -69,7 +68,10 @@ export default function Shell({ children }: { children: ReactNode }) {
         </NavLink>
         {open && s.pages.length > 1 && (
           <ul className="nav-sub">
-            {s.pages.map(p => <li key={p.path}><NavLink to={p.path} end className="nav-sublink">{p.title}</NavLink></li>)}
+            {s.pages.map((p, i) => <li key={p.path}>
+              {p.group && p.group !== s.pages[i - 1]?.group && <span className="nav-group">{p.group}</span>}
+              <NavLink to={p.path} end className="nav-sublink">{p.title}</NavLink>
+            </li>)}
           </ul>
         )}
       </li>
@@ -99,7 +101,6 @@ export default function Shell({ children }: { children: ReactNode }) {
               {main.map(navItem)}
             </ul>
             <div className="nav-foot">
-              <ul className="nav-list">{navItem(help)}</ul>
               <Link to="/me" className="me-card">
                 <span className="avatar">{initials}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
@@ -134,6 +135,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </header>
           <main id="content" className="content">{children}</main>
           <footer className="site-foot">
+            <div className="footer-links"><Link to="/help/links">All resources</Link><Link to="/help/contacts">Help & contacts</Link><Link to="/help/feedback">Feedback</Link><a href="https://www.cmu.edu/hub/privacy/index.html" target="_blank" rel="noreferrer">Privacy & FERPA</a><a href="https://www.cmu.edu/legal/" target="_blank" rel="noreferrer">Legal information</a></div>
             Unofficial redesign concept with made-up data. Not affiliated with Carnegie Mellon University.
           </footer>
         </div>
@@ -223,3 +225,4 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
     </div>
   )
 }
+
