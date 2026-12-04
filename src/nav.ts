@@ -6,7 +6,8 @@ export type Section = { id: string; label: string; path: string; pages: PageInfo
 
 export const sections: Section[] = [
   {
-    id: 'schedule', label: 'Schedule & registration', path: '/schedule', pages: [
+    id: 'schedule', label: 'Classes & schedule', path: '/classes', pages: [
+      { path: '/classes', title: 'My classes', old: 'New course essentials hub', keywords: 'office hours professor ta syllabus course links canvas gradescope piazza help' },
       { path: '/schedule', title: 'My schedule', old: '/sio/mpa/semesterschedule', keywords: 'classes rooms instructors week calendar' },
       { path: '/schedule/finals', title: 'Final exams', old: 'Final exam schedule PDF', keywords: 'finals exam room time' },
       { path: '/schedule/courses', title: 'Find courses', old: 'Schedule of Classes (enr-apps SOCServlet)', keywords: 'schedule of classes search catalog sections seats fce' },
@@ -63,7 +64,8 @@ export const sections: Section[] = [
       { path: '/me/ids', title: 'Student ID and card number', old: '/sio/mpa/myinfo/studentidcard' },
     ],
   },  {
-    id: 'help', label: 'Resources & help', path: '/help/links', pages: [
+    id: 'help', label: 'Support & benefits', path: '/help/support', pages: [
+      { path: '/help/support', title: 'Find support & benefits', old: 'New needs-based student support finder', keywords: 'tutoring coaching organization groceries pantry food software borrow equipment disability accommodations help benefits' },
       { path: '/help/links', title: 'Resource directory', old: 'SIO footer quick links', keywords: 'canvas calendar catalog stellic other cmu sites resources links' },
       { path: '/help/contacts', title: 'Contacts', old: '/sio/mpa/importantcontacts', keywords: 'advisor hub phone' },
       { path: '/help/forms', title: 'Forms', old: 'HUB Forms and Documents page', keywords: 'pdf petition leave withdrawal audit pass no pass release' },
@@ -75,7 +77,7 @@ export const sections: Section[] = [
 export const allPages = sections.flatMap(s => s.pages.map(p => ({ ...p, section: s })))
 
 export const sectionFor = (pathname: string) =>
-  sections.find(s => s.pages.some(p => p.path === pathname))
+  sections.find(s => s.pages.some(p => p.path === pathname) || (s.id === 'schedule' && pathname.startsWith('/classes/')))
 
 export const pageFor = (pathname: string) => allPages.find(p => p.path === pathname)
 
