@@ -161,6 +161,14 @@ export default function Home() {
           </div>
         </div>
 
+        <div className="home-resources" aria-label="Frequently used resources">
+          <strong>Useful links</strong>
+          <a href="https://www.cmu.edu/canvas/" target="_blank" rel="noreferrer">Canvas ↗</a>
+          <Link to="/schedule/finals">Final exams</Link>
+          <Link to="/schedule/dates">Important dates</Link>
+          <Link to="/help/links">All resources →</Link>
+        </div>
+
         <div className="home-grid-even">
           <section className="card" aria-labelledby="prog-h">
             <div className="card-head">
@@ -198,3 +206,4 @@ export default function Home() {
     </div>
   )
 }
+
