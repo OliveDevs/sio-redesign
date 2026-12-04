@@ -7,9 +7,12 @@ export type Section = { id: string; label: string; path: string; pages: PageInfo
 export const sections: Section[] = [
   {
     id: 'schedule', label: 'Schedule & registration', path: '/schedule', pages: [
-      { path: '/schedule', title: 'My schedule', old: '/sio/mpa/semesterschedule', keywords: 'classes rooms instructors week calendar finals' },
-      { path: '/schedule/plan', title: 'Plan a schedule', old: '/sio/#schedule-plan', keywords: 'planner add course search' },
+      { path: '/schedule', title: 'My schedule', old: '/sio/mpa/semesterschedule', keywords: 'classes rooms instructors week calendar' },
+      { path: '/schedule/finals', title: 'Final exams', old: 'Final exam schedule PDF', keywords: 'finals exam room time' },
+      { path: '/schedule/courses', title: 'Find courses', old: 'Schedule of Classes (enr-apps SOCServlet)', keywords: 'schedule of classes search catalog sections seats fce' },
+      { path: '/schedule/plan', title: 'Plan a schedule', old: '/sio/#schedule-plan', keywords: 'planner add course' },
       { path: '/schedule/registration', title: 'Registration', old: '/sio/#schedule-registration', keywords: 'register add drop waitlist time' },
+      { path: '/schedule/dates', title: 'Important dates', old: 'Academic calendar PDF', keywords: 'academic calendar deadlines spring break' },
       { path: '/schedule/conflicts', title: 'Time conflicts', old: '/sio/mpa/schedule/courseconflicts', keywords: 'overlap' },
       { path: '/schedule/waitlist', title: 'Waitlist history', old: '/sio/mpa/schedule/waitlisthistory' },
       { path: '/schedule/dropped', title: 'Dropped courses', old: '/sio/#schedule-drops', keywords: 'withdraw drop' },
@@ -17,6 +20,7 @@ export const sections: Section[] = [
   },  {
     id: 'academics', label: 'Grades & progress', path: '/academics/grades', pages: [
       { path: '/academics/grades', title: 'Grades and QPA', old: '/sio/mpa/grades/home', keywords: 'gpa transcript midterm final ap transfer voucher' },
+      { path: '/academics/progress', title: 'Degree progress', old: 'Stellic degree audit (summary)', keywords: 'requirements audit stellic major' },
       { path: '/academics/enrollment', title: 'Enrollment status', old: '/sio/mpa/grades/enrollmentstatus', keywords: 'full time part time units' },
       { path: '/academics/verification', title: 'Enrollment verification', old: '/sio/mpa/grades/verifications', keywords: 'proof letter insurance clearinghouse' },
       { path: '/academics/transcripts', title: 'Transcripts', old: '/sio/mpa/grades/transcripts', keywords: 'official order request' },
@@ -61,6 +65,7 @@ export const sections: Section[] = [
   },  {
     id: 'help', label: 'Help & contacts', path: '/help/contacts', pages: [
       { path: '/help/contacts', title: 'Contacts', old: '/sio/mpa/importantcontacts', keywords: 'advisor hub phone' },
+      { path: '/help/forms', title: 'Forms', old: 'HUB Forms and Documents page', keywords: 'pdf petition leave withdrawal audit pass no pass release' },
       { path: '/help/faq', title: 'Questions', old: '/sio/mpa/faqs', keywords: 'faq help' },
       { path: '/help/feedback', title: 'Send feedback', old: '/sio/mpa/feedback' },
       { path: '/help/links', title: 'Other CMU sites', old: 'SIO footer quick links', keywords: 'canvas calendar catalog stellic' },

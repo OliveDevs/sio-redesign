@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { catalog, droppedCourses, fall2026, waitlistHistory, type Course } from '../data'
+import { droppedCourses, fall2026, waitlistHistory, type Course } from '../data'
+import { courses as searchCourses, searchCourse } from '../catalog'
 import { findCourse, useStore } from '../store'
 import { conflicts, date, dayList, time, units } from '../utils'
-import { CourseName, External, Page, Section, Status, WeekGrid } from '../components/ui'
+import { CourseName, Page, Section, Status, WeekGrid } from '../components/ui'
 
 const MAX_UNITS = 54
 
@@ -80,34 +81,42 @@ export function MySchedule() {
   )
 }
 
+const keyCode = (k: string) => k.split('|')[0]
+
 export function Plan() {
   const { planned, registered, set } = useStore()
   const [q, setQ] = useState('')
-  const courses = planned.map(findCourse)
+  const rows = planned.map(k => ({ key: k, c: findCourse(k), sc: searchCourse(keyCode(k)) }))
+  const courses = rows.map(r => r.c)
   const clashes = conflicts(courses)
   const clashing = new Set(clashes.flatMap(c => [c.a.code, c.b.code]))
+  const plannedCodes = planned.map(keyCode)
+  const regCodes = registered.map(keyCode)
 
   const matches = useMemo(() => {
     const t = q.trim().toLowerCase()
     if (!t) return []
-    return catalog.filter(c => !planned.includes(c.code) && `${c.code} ${c.code.replace('-', '')} ${c.title}`.toLowerCase().includes(t)).slice(0, 6)
-  }, [q, planned])
+    return searchCourses.filter(c => !plannedCodes.includes(c.code) && `${c.code} ${c.code.replace('-', '')} ${c.title}`.toLowerCase().includes(t)).slice(0, 6)
+  }, [q, plannedCodes])
+
+  const hours = rows.reduce((a, r) => a + (r.sc?.hours ?? 0), 0)
 
   return (
     <Page
       title="Plan a spring schedule"
       intro="Try out combinations before you register. Nothing here signs you up for a class."
+      actions={<Link to="/schedule/courses" className="button button-quiet">Browse all courses</Link>}
       notes={[
         { q: 'How registration works', a: <p>Plan your schedule, review it with your advisor, check your registration time, then register. Your time is on the <Link to="/schedule/registration">registration page</Link>.</p> },
-        { q: 'Check what a course is like first', a: <p>Read <External href="https://www.cmu.edu/hub/fce/">Faculty Course Evaluations</External> to see past students' ratings and hours per week.</p> },
+        { q: 'Where the hours come from', a: <p>Hours a week and ratings are averages from past Faculty Course Evaluations for that course.</p> },
         { q: 'Summer courses', a: <p>Pick "Summer 1/All" as the semester. It covers both summer minis: Mini-5 is the first six weeks and Mini-6 the second.</p> },
       ]}
     >
-      <div className="field" style={{ maxWidth: 520, position: 'relative' }}>
+      <div className="field" style={{ maxWidth: 560 }}>
         <label htmlFor="plan-q">Add a course</label>
         <input id="plan-q" className="input" placeholder="Course number or name, like 18-447 or architecture" value={q} onChange={e => setQ(e.target.value)} />
         {q && (
-          <ul className="rows well" style={{ marginTop: 8, padding: '12px 20px' }}>
+          <ul className="rows well" style={{ marginTop: 8, padding: '14px 18px' }}>
             {matches.length === 0 && <li className="row muted">No spring courses match “{q}”.</li>}
             {matches.map(c => (
               <li key={c.code} className="row">
@@ -119,23 +128,24 @@ export function Plan() {
         )}
       </div>
 
-      <Section title="Your plan" aside={<span className="muted">{units(courses)} of {MAX_UNITS} units</span>}>
-        {courses.length === 0 ? <p className="muted">Your plan is empty. Search for a course above to start.</p> : (
+      <Section title="Your plan" aside={<span className="muted">{units(courses)} of {MAX_UNITS} units, about {Math.round(hours)} hours a week</span>}>
+        {rows.length === 0 ? <p className="muted">Your plan is empty. Search for a course above or <Link to="/schedule/courses">browse all courses</Link>.</p> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Course</th><th>Meets</th><th>Status</th><th className="num">Units</th><th /></tr></thead>
+              <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Past students say</th><th>Status</th><th className="num">Units</th><th /></tr></thead>
               <tbody>
-                {courses.map(c => (
-                  <tr key={c.code}>
-                    <td><CourseName code={c.code} title={c.title} /></td>
+                {rows.map(({ key, c, sc }) => (
+                  <tr key={key}>
+                    <td><CourseName code={c.code} title={c.title} section={c.meetings[0].section} /></td>
                     <td><MeetingLines c={c} /></td>
+                    <td className="hide-sm">{sc ? <>{sc.hours} hrs a week<div className="muted small">Rated {sc.rating.toFixed(1)} of 5</div></> : <span className="muted">No data</span>}</td>
                     <td>
-                      {registered.includes(c.code) ? <Status tone="good">Registered</Status>
+                      {regCodes.includes(c.code) ? <Status tone="good">Registered</Status>
                         : clashing.has(c.code) ? <Status tone="due">Time conflict</Status>
                         : <Status tone="plain">Not registered</Status>}
                     </td>
                     <td className="num">{c.units}</td>
-                    <td className="num"><button className="text-button" onClick={() => set({ planned: planned.filter(p => p !== c.code) })}>Remove</button></td>
+                    <td className="num"><button className="text-button" onClick={() => set({ planned: planned.filter(p => p !== key) })}>Remove</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -154,55 +164,56 @@ export function Registration() {
   const { registered, waitlist, planned, set } = useStore()
   const [confirm, setConfirm] = useState<string | null>(null)
   const [flash, setFlash] = useState('')
-  const courses = registered.map(findCourse)
+  const rows = registered.map(k => ({ key: k, c: findCourse(k) }))
+  const courses = rows.map(r => r.c)
   const total = units(courses)
-  const ready = planned.filter(p => !registered.includes(p) && !waitlist.some(w => w.code === p)).map(findCourse)
+  const regCodes = registered.map(keyCode)
+  const ready = planned.filter(p => !regCodes.includes(keyCode(p)) && !waitlist.some(w => w.code === keyCode(p))).map(k => ({ key: k, c: findCourse(k) }))
 
-  const register = (c: Course) => {
+  const register = (key: string, c: Course) => {
     if (total + c.units > MAX_UNITS) return setFlash(`${c.code} would put you at ${total + c.units} units. The limit is ${MAX_UNITS}.`)
     const clash = conflicts([...courses, c]).find(x => x.a.code === c.code || x.b.code === c.code)
     if (clash) return setFlash(`${c.code} overlaps ${clash.a.code === c.code ? clash.b.code : clash.a.code}. Drop one or pick another section.`)
-    set({ registered: [...registered, c.code] })
+    set({ registered: [...registered, key] })
     setFlash(`Registered for ${c.title}.`)
   }
 
   return (
     <Page
       title="Spring 2027 registration"
-      intro="Registration is open until the add deadline on Jan 25. Changes save right away."
+      intro="Registration is open until the add deadline on Feb 1. Changes save right away."
       notes={[
-        { q: 'Adding, dropping and withdrawing', a: <><p>Add, drop and withdrawal deadlines are on the <External href="https://www.cmu.edu/hub/calendar/index.html">academic calendar</External>. Students who are full time after the add period are expected to stay at 36 units or more. To go below that, meet with your advisor and associate dean first.</p><p>Vouchers can't be used to drop below full time.</p></> },
+        { q: 'Adding, dropping and withdrawing', a: <><p>Add, drop and withdrawal deadlines are on <Link to="/schedule/dates">Important dates</Link>. Students who are full time after the add period are expected to stay at 36 units or more. To go below that, meet with your advisor and associate dean first.</p><p>Vouchers can't be used to drop below full time.</p></> },
         { q: 'How waitlists work', a: <p>You can be on up to five waitlists, and on only one section of the same course. Leave enough units free to take the course if a seat opens.</p> },
         { q: 'Academic integrity cases', a: <p>If you have a pending or documented academic integrity violation in a course, you can't drop it or switch it to pass/no pass, even with a voucher.</p> },
-        { q: 'Please don\'t automate requests', a: <p>Scripts that flood the registration system get logged, and you'll lose access until registration ends.</p> },
-        { q: 'Delivery modes', a: <p>Each class shows whether it meets in person, remotely or both on <Link to="/schedule">My schedule</Link>.</p> },
+        { q: "Please don't automate requests", a: <p>Scripts that flood the registration system get logged, and you'll lose access until registration ends.</p> },
       ]}
     >
       <div className="cols-3">
-        <div><div className="muted">Your registration time</div><div className="big" style={{ fontSize: 28 }}>Opened Nov 16</div><div className="muted small">9:00 AM</div></div>
-        <div><div className="muted">Units registered</div><div className="big" style={{ fontSize: 28 }}>{total} of {MAX_UNITS}</div><div className="meter"><div style={{ width: `${(total / MAX_UNITS) * 100}%` }} /></div></div>
-        <div><div className="muted">Holds</div><div className="big" style={{ fontSize: 28 }}>None</div><div className="muted small">Nothing is blocking registration</div></div>
+        <div><div className="label">Your registration time</div><div className="big" style={{ fontSize: 24 }}>Opened Nov 16</div><div className="muted small">9:00 AM</div></div>
+        <div><div className="label">Units registered</div><div className="big" style={{ fontSize: 24 }}>{total} of {MAX_UNITS}</div><div className="meter"><div style={{ width: `${(total / MAX_UNITS) * 100}%` }} /></div></div>
+        <div><div className="label">Holds</div><div className="big" style={{ fontSize: 24 }}>None</div><div className="muted small">Nothing is blocking registration</div></div>
       </div>
 
-      {flash && <p className="flash" role="status">{flash}</p>}
+      {flash && <p className="flash" role="status" style={{ marginTop: 20 }}>{flash}</p>}
 
       <Section title="Registered">
         <div className="table-wrap">
           <table>
             <thead><tr><th>Course</th><th>Meets</th><th className="num">Units</th><th /></tr></thead>
             <tbody>
-              {courses.map(c => (
-                <tr key={c.code}>
+              {rows.map(({ key, c }) => (
+                <tr key={key}>
                   <td><CourseName code={c.code} title={c.title} section={c.meetings[0].section} /></td>
                   <td><MeetingLines c={c} /></td>
                   <td className="num">{c.units}</td>
                   <td className="num">
-                    {confirm === c.code ? (
+                    {confirm === key ? (
                       <span className="nowrap">
-                        <button className="text-button" onClick={() => { set({ registered: registered.filter(r => r !== c.code) }); setConfirm(null); setFlash(`Dropped ${c.title}.`) }}>Yes, drop it</button>
-                        {'  '}<button className="text-button" style={{ color: 'var(--muted)', marginLeft: 12 }} onClick={() => setConfirm(null)}>Keep</button>
+                        <button className="text-button" onClick={() => { set({ registered: registered.filter(r => r !== key) }); setConfirm(null); setFlash(`Dropped ${c.title}.`) }}>Yes, drop it</button>
+                        <button className="text-button" style={{ color: 'var(--muted)', marginLeft: 12 }} onClick={() => setConfirm(null)}>Keep</button>
                       </span>
-                    ) : <button className="text-button" onClick={() => setConfirm(c.code)}>Drop</button>}
+                    ) : <button className="text-button" onClick={() => setConfirm(key)}>Drop</button>}
                   </td>
                 </tr>
               ))}
@@ -216,9 +227,7 @@ export function Registration() {
           <ul className="rows">
             {waitlist.map(w => (
               <li key={w.code} className="row">
-                <div className="row-main">
-                  <CourseName code={w.code} title={w.title} section={w.section} />
-                </div>
+                <div className="row-main"><CourseName code={w.code} title={w.title} section={w.section} /></div>
                 <div className="num">
                   <Status tone="wait">Position {w.position} of {w.of}</Status>
                   <div><button className="text-button small" onClick={() => { set({ waitlist: waitlist.filter(x => x.code !== w.code) }); setFlash(`Left the waitlist for ${w.title}.`) }}>Leave waitlist</button></div>
@@ -232,10 +241,10 @@ export function Registration() {
       {ready.length > 0 && (
         <Section title="From your plan" aside={<Link to="/schedule/plan">Edit plan</Link>}>
           <ul className="rows">
-            {ready.map(c => (
-              <li key={c.code} className="row">
-                <div className="row-main"><CourseName code={c.code} title={c.title} /><div className="muted small">{c.units} units</div></div>
-                <button className="button" onClick={() => register(c)}>Register</button>
+            {ready.map(({ key, c }) => (
+              <li key={key} className="row">
+                <div className="row-main"><CourseName code={c.code} title={c.title} section={c.meetings[0].section} /><div className="muted small">{c.units} units</div></div>
+                <button className="button" onClick={() => register(key, c)}>Register</button>
               </li>
             ))}
           </ul>

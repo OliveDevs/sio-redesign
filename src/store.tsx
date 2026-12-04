@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { catalog, spring2027, spring2027Waitlist } from './data'
+import { spring2027, spring2027Waitlist } from './data'
+import { courseFromKey } from './catalog'
 
 // Demo state. Stored in localStorage so changes survive a reload; "Reset demo" clears it.
 type State = {
@@ -59,4 +60,4 @@ export const useStore = () => {
   return ctx
 }
 
-export const findCourse = (code: string) => catalog.find(c => c.code === code)!
+export const findCourse = (key: string) => courseFromKey(key)
