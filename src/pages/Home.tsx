@@ -18,12 +18,14 @@ export default function Home() {
 
   return <div className="student-home">
     <header className="hub-welcome">
+      <div className="hub-photo" aria-hidden="true"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg/1280px-Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg" alt="" /></div>
       <div className="hub-welcome-inner">
         <span className="hub-identity">Carnegie Mellon University <span aria-hidden="true">/</span> Student Information Online</span>
         <span className="home-date">{TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
         <h1>Welcome to SIO<span className="hub-period">.</span></h1>
         <p>Good to see you, {student.first}. What do you need today?</p>
       </div>
+      <a className="hub-photo-credit" href="https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg" target="_blank" rel="noreferrer">Campus photo: Dllu · CC BY-SA 4.0 · cropped</a>
     </header>
     <div className="hub-paths">
       <Link to="/classes" className="hub-path"><BookOpen size={24} /><span><strong>My classes</strong><small>Class links, office hours & course help</small></span><ArrowRight size={20} /></Link>
