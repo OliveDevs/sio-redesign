@@ -17,8 +17,7 @@ export function Personal() {
         ['Mobile phone', student.phone],
         ['Birthday', student.birthdate],
         ['College', student.college],
-        ['Major', student.major],
-        ['Minor', student.minor],
+        ['Majors', `${student.major} and ${student.secondMajor}`],
         ['Class', student.classYear],
         ['Advisor', student.advisor],
       ]} />
@@ -37,7 +36,7 @@ export function Pronunciation() {
         <div className="field">
           <label htmlFor="say">How to say your name</label>
           <input id="say" className="input" value={say} onChange={e => { setSay(e.target.value); setSaved(false) }} />
-          <span className="hint">Spell it the way it sounds, like MY-uh oh-KAH-for</span>
+          <span className="hint">Spell it the way it sounds, like dee-AH-nah kah-bah-YEH-roh</span>
         </div>
         <div className="field">
           <span className="label">Recording</span>
@@ -84,12 +83,19 @@ export function Identity() {
 }
 
 export function Family() {
+  const { contactsConfirmed, set } = useStore()
   return (
     <Page
       title="Family and emergency contacts"
-      intro="Who we call in an emergency, and who can talk to The HUB about your account."
-      actions={<button className="button button-quiet" onClick={() => alert('Adding contacts is turned off in this demo.')}>Add a contact</button>}
+      intro="Who we call in an emergency, and who can talk to The HUB about your account. Confirm these once a year."
+      actions={<>
+        <button className="button button-quiet" onClick={() => alert('Adding contacts is turned off in this demo.')}>Add a contact</button>
+        {!contactsConfirmed && <button className="button" onClick={() => set({ contactsConfirmed: true })}>Confirm contacts</button>}
+      </>}
     >
+      {contactsConfirmed
+        ? <p className="flash" role="status" style={{ marginBottom: 16 }}>Confirmed for 2026–27.</p>
+        : <p className="muted" style={{ marginBottom: 16 }}>Not confirmed for 2026–27 yet. Check that the phone numbers below still work.</p>}
       <ul className="rows">
         {emergencyContacts.map(c => (
           <li key={c.name} className="row">

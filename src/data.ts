@@ -3,24 +3,25 @@
 export const TODAY = new Date('2026-12-04T08:30:00')
 
 export const student = {
-  first: 'Maya',
-  preferred: 'Maya',
-  last: 'Okafor',
-  middle: 'Adaeze',
-  andrewId: 'mokafor',
-  email: 'mokafor@andrew.cmu.edu',
+  first: 'Diana',
+  preferred: 'Diana',
+  last: 'Caballero',
+  middle: 'Lynette',
+  andrewId: 'dcaballero',
+  email: 'dcaballero@andrew.cmu.edu',
   studentId: '••••• 4821',
   cardId: '••• 7730',
   phone: '(412) 555-0148',
   birthdate: 'March 9',
   college: 'College of Engineering',
   major: 'Electrical and Computer Engineering',
-  minor: 'Human-Computer Interaction',
+  secondMajor: 'Biomedical Engineering',
+  minor: 'None',
   classYear: 'Junior',
   expectedGraduation: 'May 2028',
   advisor: 'Dr. Lena Marsh',
   pronouns: 'she/her',
-  pronunciation: 'MY-uh oh-KAH-for',
+  pronunciation: 'dee-AH-nah kah-bah-YEH-roh',
 }
 
 export type Day = 'M' | 'T' | 'W' | 'R' | 'F'
@@ -246,8 +247,8 @@ export const invoices = [
 ]
 
 export const bankAccounts = [
-  { id: 'pnc', name: 'PNC Bank checking', last4: '4417', owner: 'Maya Okafor', usedFor: ['Payments', 'Refunds'], added: 'Jul 2, 2024' },
-  { id: 'cu', name: 'Clearview FCU savings', last4: '0932', owner: 'Grace Okafor', usedFor: ['Payments'], added: 'Aug 1, 2025' },
+  { id: 'pnc', name: 'PNC Bank checking', last4: '4417', owner: 'Diana Caballero', usedFor: ['Payments', 'Refunds'], added: 'Jul 2, 2024' },
+  { id: 'cu', name: 'Clearview FCU savings', last4: '0932', owner: 'Elena Caballero', usedFor: ['Payments'], added: 'Aug 1, 2025' },
 ]
 
 export const bankActivity = [
@@ -286,13 +287,13 @@ export const idCard = { status: 'Active', issued: 'Aug 22, 2024', photoOnFile: t
 export const insurance = { status: 'Waived', detail: 'You waived the Student Health Insurance Plan for 2026–27 and showed proof of coverage through a family plan.', decided: 'Aug 2, 2026', deadline: 'Waivers for 2027–28 open in July 2027' }
 
 export const emergencyContacts = [
-  { name: 'Grace Okafor', relation: 'Mother', phone: '(614) 555-0192', email: 'grace.okafor@example.com', emergency: true, proxy: true },
-  { name: 'Daniel Okafor', relation: 'Father', phone: '(614) 555-0177', email: 'd.okafor@example.com', emergency: true, proxy: false },
+  { name: 'Elena Caballero', relation: 'Mother', phone: '(305) 555-0192', email: 'elena.caballero@example.com', emergency: true, proxy: true },
+  { name: 'Marco Caballero', relation: 'Father', phone: '(305) 555-0177', email: 'm.caballero@example.com', emergency: true, proxy: false },
 ]
 
 export const addresses = {
   campus: { line1: 'Morewood Gardens E-412', line2: '1060 Morewood Avenue', city: 'Pittsburgh, PA 15213', mail: 'SMC 1234, 5032 Forbes Avenue, Pittsburgh, PA 15213' },
-  permanent: { line1: '212 Cedar Lane', line2: '', city: 'Columbus, OH 43215', mail: '' },
+  permanent: { line1: '1200 Example Avenue', line2: '', city: 'Miami, FL 33101', mail: '' },
 }
 
 export const contacts = [
@@ -315,7 +316,7 @@ export const documents = [
 
 export const transcriptOrders = [
   { date: 'Oct 3, 2026', to: 'Summer internship application, Medtronic', type: 'Electronic', status: 'Delivered Oct 3' },
-  { date: 'Feb 14, 2026', to: 'Maya Okafor (personal copy)', type: 'Electronic', status: 'Delivered Feb 14' },
+  { date: 'Feb 14, 2026', to: 'Diana Caballero (personal copy)', type: 'Electronic', status: 'Delivered Feb 14' },
 ]
 
 export const otherSites = [

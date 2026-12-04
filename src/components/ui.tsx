@@ -4,12 +4,13 @@ import { pageFor } from '../nav'
 import type { Course, Day } from '../data'
 import { minutes, time } from '../utils'
 
-export function Page({ title, intro, actions, children, notes }: {
+export function Page({ title, intro, actions, children, notes, bare }: {
   title?: string
   intro?: ReactNode
   actions?: ReactNode
   children: ReactNode
   notes?: { q: string; a: ReactNode }[]
+  bare?: boolean
 }) {
   const { pathname } = useLocation()
   const heading = title ?? pageFor(pathname)?.title ?? ''
@@ -17,12 +18,16 @@ export function Page({ title, intro, actions, children, notes }: {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>{heading}</h1>
-        {intro && <p>{intro}</p>}
+        <div className="page-head-text">
+          <h1>{heading}</h1>
+          {intro && <p>{intro}</p>}
+        </div>
         {actions && <div className="page-actions">{actions}</div>}
       </header>
-      {children}
-      {notes && notes.length > 0 && <Notes items={notes} />}
+      <div className="page-body">
+        {bare ? children : <div className="card">{children}</div>}
+        {notes && notes.length > 0 && <div className="card"><Notes items={notes} /></div>}
+      </div>
     </div>
   )
 }
@@ -88,11 +93,19 @@ export function External({ href, children }: { href: string; children: ReactNode
 const DAYS: Day[] = ['M', 'T', 'W', 'R', 'F']
 const DAY_LABEL: Record<Day, string> = { M: 'Mon', T: 'Tue', W: 'Wed', R: 'Thu', F: 'Fri' }
 
-export function WeekGrid({ courses }: { courses: Course[] }) {
+export const colorFor = (i: number) => `c${(i % 6) + 1}`
+
+export function WeekGrid({ courses, dates, today, showTitles = true }: {
+  courses: Course[]
+  dates?: number[]            // day-of-month for Mon..Fri
+  today?: number              // index 0..4 of today, if in this week
+  showTitles?: boolean
+}) {
   const all = courses.flatMap(c => c.meetings)
+  if (!all.length) return null
   const start = Math.floor(Math.min(...all.map(m => minutes(m.start))) / 60) * 60
   const end = Math.ceil(Math.max(...all.map(m => minutes(m.end))) / 60) * 60
-  const pxPerMin = 0.9
+  const pxPerMin = 0.95
   const height = (end - start) * pxPerMin
   const hours: number[] = []
   for (let t = start; t <= end; t += 60) hours.push(t)
@@ -101,28 +114,45 @@ export function WeekGrid({ courses }: { courses: Course[] }) {
   return (
     <div className="week" role="table" aria-label="Weekly class schedule">
       <div />
-      {DAYS.map(d => <div key={d} className="week-day" role="columnheader">{DAY_LABEL[d]}</div>)}
+      {DAYS.map((d, i) => (
+        <div key={d} className={`week-day ${today === i ? 'is-today' : ''}`} role="columnheader">
+          {DAY_LABEL[d]}{dates && <strong>{dates[i]}</strong>}
+        </div>
+      ))}
       <div className="week-hours" style={{ height }} aria-hidden>
         {hours.map(h => (
           <span key={h} className="week-hour" style={{ top: top(h) }}>{time(`${Math.floor(h / 60)}:00`)}</span>
         ))}
       </div>
-      {DAYS.map(d => (
-        <div key={d} className="week-col" style={{ height }} role="cell">
+      {DAYS.map((d, i) => (
+        <div key={d} className={`week-col ${today === i ? 'is-today' : ''}`} style={{ height }} role="cell">
           {hours.map(h => <div key={h} className="week-line" style={{ top: top(h) }} />)}
-          {courses.flatMap(c =>
-            c.meetings.filter(m => m.days.includes(d)).map(m => (
-              <div
-                key={c.code + m.section + d}
-                className={`block ${m.kind === 'Lecture' ? '' : 'block-rec'}`}
-                style={{ top: top(minutes(m.start)), height: (minutes(m.end) - minutes(m.start)) * pxPerMin }}
-                title={`${c.title}, ${m.kind}, ${time(m.start)} to ${time(m.end)}, ${m.room}`}
-              >
-                <strong>{c.code}</strong>
-                <span className="hide-sm">{m.kind === 'Lecture' ? m.room : `${m.kind}, ${m.room}`}</span>
-              </div>
-            )),
-          )}
+          {(() => {
+            const items = courses.flatMap((c, ci) => c.meetings.filter(m => m.days.includes(d)).map(m => ({ c, ci, m, s: minutes(m.start), e: minutes(m.end) })))
+            return items.map(it => {
+              // classes that overlap this one share the column side by side
+              const group = items.filter(o => o.s < it.e && it.s < o.e)
+              const lane = group.indexOf(it)
+              const w = 100 / group.length
+              const clash = group.length > 1
+              return (
+                <div
+                  key={it.c.code + it.m.section + d}
+                  className={`block ${colorFor(it.ci)}`}
+                  style={{
+                    top: top(it.s) + 1, height: (it.e - it.s) * pxPerMin - 2,
+                    left: clash ? `calc(${lane * w}% + 3px)` : undefined,
+                    right: clash ? `calc(${100 - (lane + 1) * w}% + 3px)` : undefined,
+                    outline: clash ? '2px solid var(--red)' : undefined,
+                  }}
+                  title={`${it.c.title}, ${it.m.kind}, ${time(it.m.start)} to ${time(it.m.end)}, ${it.m.room}${clash ? '. Overlaps another class.' : ''}`}
+                >
+                  <strong>{it.c.code}</strong>
+                  {showTitles && <span>{it.m.kind === 'Lecture' ? it.c.title : it.m.kind}</span>}
+                </div>
+              )
+            })
+          })()}
         </div>
       ))}
     </div>

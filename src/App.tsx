@@ -46,7 +46,7 @@ const routes: Record<string, ComponentType> = {
   '/me/addresses': M.Addresses,
   '/me/ids': M.Ids,
   '/help/contacts': H.Contacts,
-  '/help/documents': H.Documents,
+  '/documents': H.Documents,
   '/help/faq': H.Faq,
   '/help/feedback': H.Feedback,
   '/help/links': H.Links,

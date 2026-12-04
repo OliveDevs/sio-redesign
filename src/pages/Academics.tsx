@@ -195,8 +195,7 @@ export function Graduation() {
       ]}
     >
       <Facts items={[
-        ['Degree', `Bachelor of Science in ${student.major}`],
-        ['Minor', student.minor],
+        ['Degree', `Bachelor of Science in ${student.major} and ${student.secondMajor}`],
         ['College', student.college],
         ['Expected graduation', student.expectedGraduation],
         ['Name on diploma', `${student.first} ${student.middle} ${student.last}`],

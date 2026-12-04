@@ -11,6 +11,7 @@ type State = {
   aidKeepCredit: boolean
   pronouns: string
   pronunciation: string
+  contactsConfirmed: boolean
 }
 
 const initial: State = {
@@ -21,7 +22,8 @@ const initial: State = {
   aidNonTuition: true,
   aidKeepCredit: false,
   pronouns: 'she/her',
-  pronunciation: 'MY-uh oh-KAH-for',
+  pronunciation: 'dee-AH-nah kah-bah-YEH-roh',
+  contactsConfirmed: false,
 }
 
 const KEY = 'sio-redesign-demo'

@@ -4,7 +4,7 @@ A redesign of Carnegie Mellon's Student Information Online (SIO), the portal stu
 
 **Live demo:** https://olivedevs.github.io/sio-redesign/
 
-This is an unofficial concept. It isn't affiliated with Carnegie Mellon. The student, grades and dollar amounts are all made up, and nothing connects to a real system.
+This is an unofficial concept. It isn't affiliated with Carnegie Mellon. The demo student carries my name, but every grade, course and dollar amount is made up, and nothing connects to a real system.
 
 ![Home](docs/home.png)
 
@@ -18,19 +18,20 @@ This is an unofficial concept. It isn't affiliated with Carnegie Mellon. The stu
 
 ## What changed
 
-- **A home page that tells you where you stand.** A few plain sentences cover finals, what's due and how many units you're registered for. Under that is a short list of the things that need you.
-- **One layout for every page.** There's a sidebar with six sections, and the pages inside a section open under it. Every page starts with a title and one sentence on what it's for.
+- **A home page that's a real hub.** A banner lists what needs you, three cards show enrollment, your balance and spring registration, and the middle holds your week with color-coded classes. Around it are upcoming dates, quick actions, degree progress and campus essentials (housing, meal plan, ID card, insurance, family access). Everything links to its full page.
+- **One layout for every page.** A sidebar with icons groups everything into seven sections, and the pages inside a section open under it. Every page has a title, one sentence on what it's for, and its content in a card.
 - **Search everything with Ctrl K / ⌘K.** It covers all 38 pages and the CMU sites from the old footer.
 - **Full course names everywhere**, with the course number underneath.
 - **Policy moves to "Good to know".** Short expandable notes at the bottom of the page replace the sidebar boxes.
 - **Things you can actually do in the demo:** plan a spring schedule with live conflict checks, register and drop, leave a waitlist, pay part of a bill, change aid permissions and update pronouns. Changes are saved in your browser. "Reset demo" in the sidebar puts everything back.
-- **Light and dark mode, mobile layout, keyboard focus and print styles.**
+- **A light/dark toggle in the top bar**, plus a mobile layout, keyboard focus and print styles.
+- **The week view catches clashes.** Classes that overlap sit side by side, outlined in red.
 
-The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Steel Gray, with Scots Rose for red in dark mode. Type is Source Serif 4 and Open Sans, the university's brand typefaces.
+The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Steel Gray, with Scots Rose for red in dark mode. Type is Open Sans, with Source Serif 4 for the Carnegie Mellon wordmark. Both are the university's brand typefaces.
 
-| Schedule | Balance, dark mode | Mobile |
+| Dark mode | Schedule | Mobile |
 | --- | --- | --- |
-| ![Schedule](docs/schedule.png) | ![Balance in dark mode](docs/balance-dark.png) | ![Home on mobile](docs/home-mobile.png) |
+| ![Home in dark mode](docs/home-dark.png) | ![Schedule](docs/schedule.png) | ![Home on mobile](docs/home-mobile.png) |
 
 ## Every page, old and new
 
@@ -69,8 +70,8 @@ The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Stee
 | | Family and emergency contacts | `/sio/mpa/myinfo/familyfriends` |
 | | Addresses | campus, off-campus and permanent address, three pages merged into one |
 | | Student ID and card number | `/sio/mpa/myinfo/studentidcard` |
+| Documents | Documents | `/sio/mpa/documents` |
 | Help | Contacts | `/sio/mpa/importantcontacts` |
-| | Documents | `/sio/mpa/documents` |
 | | Questions | `/sio/mpa/faqs` |
 | | Send feedback | `/sio/mpa/feedback` |
 | | Other CMU sites | the footer's quick links |
@@ -84,4 +85,4 @@ npm run dev
 
 `npm run build` writes the site to `dist/`. Each push to `main` deploys it to GitHub Pages through `.github/workflows/deploy.yml`.
 
-Built with React, TypeScript and Vite. There's no UI library: the styles are one CSS file (`src/styles.css`). The made-up data is in `src/data.ts`, and the list of pages is in `src/nav.ts`.
+Built with React, TypeScript, Vite and Lucide icons. There's no UI library: the styles are one CSS file (`src/styles.css`). The made-up data is in `src/data.ts`, and the list of pages is in `src/nav.ts`.
