@@ -1,0 +1,77 @@
+// Every page in SIO, grouped the way students think about them.
+// The old SIO path is kept so each new page can be traced back to the original.
+
+export type PageInfo = { path: string; title: string; old: string; keywords?: string }
+export type Section = { id: string; label: string; path: string; pages: PageInfo[] }
+
+export const sections: Section[] = [
+  {
+    id: 'academics', label: 'Academics', path: '/academics/grades', pages: [
+      { path: '/academics/grades', title: 'Grades and QPA', old: '/sio/mpa/grades/home', keywords: 'gpa transcript midterm final ap transfer voucher' },
+      { path: '/academics/enrollment', title: 'Enrollment status', old: '/sio/mpa/grades/enrollmentstatus', keywords: 'full time part time units' },
+      { path: '/academics/verification', title: 'Enrollment verification', old: '/sio/mpa/grades/verifications', keywords: 'proof letter insurance clearinghouse' },
+      { path: '/academics/transcripts', title: 'Transcripts', old: '/sio/mpa/grades/transcripts', keywords: 'official order request' },
+      { path: '/academics/graduation', title: 'Graduation and diploma', old: '/sio/mpa/academicinfo/graduationanddiploma', keywords: 'commencement diploma name' },
+    ],
+  },
+  {
+    id: 'schedule', label: 'Schedule', path: '/schedule', pages: [
+      { path: '/schedule', title: 'My schedule', old: '/sio/mpa/semesterschedule', keywords: 'classes rooms instructors week calendar finals' },
+      { path: '/schedule/plan', title: 'Plan a schedule', old: '/sio/#schedule-plan', keywords: 'planner add course search' },
+      { path: '/schedule/registration', title: 'Registration', old: '/sio/#schedule-registration', keywords: 'register add drop waitlist time' },
+      { path: '/schedule/conflicts', title: 'Time conflicts', old: '/sio/mpa/schedule/courseconflicts', keywords: 'overlap' },
+      { path: '/schedule/waitlist', title: 'Waitlist history', old: '/sio/mpa/schedule/waitlisthistory' },
+      { path: '/schedule/dropped', title: 'Dropped courses', old: '/sio/#schedule-drops', keywords: 'withdraw drop' },
+    ],
+  },
+  {
+    id: 'finances', label: 'Finances', path: '/finances', pages: [
+      { path: '/finances', title: 'Balance', old: '/sio/#finances-home', keywords: 'finances home amount due bill tuition' },
+      { path: '/finances/pay', title: 'Make a payment', old: '/sio/#finances-paynow', keywords: 'pay now bank' },
+      { path: '/finances/invoices', title: 'Invoices', old: '/sio/#finances-invoices', keywords: 'bill statement' },
+      { path: '/finances/activity', title: 'Account activity', old: '/sio/mpa/finances/accountactivity', keywords: 'charges transactions' },
+      { path: '/finances/bank-accounts', title: 'Bank accounts', old: '/sio/mpa/finances/bankaccounts', keywords: 'refund direct deposit' },
+      { path: '/finances/bank-activity', title: 'Bank account activity', old: '/sio/#finances-bankaccountactivity', keywords: 'refunds payments' },
+      { path: '/finances/aid', title: 'Financial aid', old: 'fao.andrew.cmu.edu (My Student Aid)', keywords: 'grant scholarship award' },
+      { path: '/finances/aid-permissions', title: 'Aid permissions', old: '/sio/#finances-titleIVAuth', keywords: 'title iv authorization' },
+      { path: '/finances/loans', title: 'Federal loans', old: '/sio/#finances-federalloansummary', keywords: 'loan summary subsidized' },
+      { path: '/finances/1098-t', title: '1098-T tax form', old: '/sio/mpa/finances/irstuitionstatement', keywords: 'irs tuition statement tax' },
+      { path: '/finances/earnings', title: 'Student job earnings', old: '/sio/#finances-taxableearnings', keywords: 'taxable w-2 work' },
+    ],
+  },
+  {
+    id: 'campus', label: 'Campus life', path: '/campus', pages: [
+      { path: '/campus', title: 'Overview', old: '/sio/mpa/campuslife/home' },
+      { path: '/campus/housing', title: 'Housing', old: '/sio/mpa/campuslife/housing', keywords: 'room dorm residence roommate' },
+      { path: '/campus/dining', title: 'Meal plan', old: '/sio/mpa/campuslife/dining', keywords: 'dining blocks dinextra food' },
+      { path: '/campus/id-card', title: 'ID card', old: '/sio/mpa/campuslife/idcard', keywords: 'lost card mobile id' },
+      { path: '/campus/health-insurance', title: 'Health insurance', old: '/sio/mpa/campuslife/healthinsurance', keywords: 'waiver shipi' },
+    ],
+  },
+  {
+    id: 'me', label: 'My info', path: '/me', pages: [
+      { path: '/me', title: 'Personal information', old: '/sio/mpa/myinfo/personalinfo', keywords: 'name email phone' },
+      { path: '/me/pronunciation', title: 'Name pronunciation and pronouns', old: '/sio/mpa/myinfo/pronunciation' },
+      { path: '/me/identity', title: 'Student identity', old: '/sio/mpa/myinfo/studentidentity', keywords: 'gender ethnicity' },
+      { path: '/me/family', title: 'Family and emergency contacts', old: '/sio/mpa/myinfo/familyfriends', keywords: 'friends parents proxy' },
+      { path: '/me/addresses', title: 'Addresses', old: '/sio/mpa/myinfo/campusaddress, offcampusresidence, permanentaddress', keywords: 'campus off campus permanent mail' },
+      { path: '/me/ids', title: 'Student ID and card number', old: '/sio/mpa/myinfo/studentidcard' },
+    ],
+  },
+  {
+    id: 'help', label: 'Help', path: '/help/contacts', pages: [
+      { path: '/help/contacts', title: 'Contacts', old: '/sio/mpa/importantcontacts', keywords: 'advisor hub phone' },
+      { path: '/help/documents', title: 'Documents', old: '/sio/mpa/documents', keywords: 'pdf download' },
+      { path: '/help/faq', title: 'Questions', old: '/sio/mpa/faqs', keywords: 'faq help' },
+      { path: '/help/feedback', title: 'Send feedback', old: '/sio/mpa/feedback' },
+      { path: '/help/links', title: 'Other CMU sites', old: 'SIO footer quick links', keywords: 'canvas calendar catalog stellic' },
+    ],
+  },
+]
+
+export const allPages = sections.flatMap(s => s.pages.map(p => ({ ...p, section: s })))
+
+export const sectionFor = (pathname: string) =>
+  sections.find(s => s.pages.some(p => p.path === pathname)) ?? sections.find(s => pathname.startsWith('/' + s.id))
+
+export const pageFor = (pathname: string) => allPages.find(p => p.path === pathname)
