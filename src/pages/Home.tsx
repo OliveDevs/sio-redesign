@@ -17,9 +17,12 @@ export default function Home() {
 
   return <div className="student-home">
     <header className="hub-welcome">
-      <span className="home-date">{TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-      <h1>Hi, {student.first}.</h1>
-      <p>Your classes, your support, your next step.</p>
+      <div className="hub-welcome-inner">
+        <span className="hub-identity">Carnegie Mellon University <span aria-hidden="true">/</span> Student Information Online</span>
+        <span className="home-date">{TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+        <h1>Welcome to SIO<span className="hub-period">.</span></h1>
+        <p>Good to see you, {student.first}. What do you need today?</p>
+      </div>
     </header>
     <div className="hub-paths">
       <Link to="/classes" className="hub-path"><BookOpen size={24} /><span><strong>My classes</strong><small>Class links, office hours & course help</small></span><ArrowRight size={20} /></Link>
