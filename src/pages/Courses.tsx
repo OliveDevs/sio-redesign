@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Search, Star } from 'lucide-react'
+import { ArrowUpRight, Clock, Search, Star } from 'lucide-react'
 import { courses, departments, seatState, toCourse, type SearchCourse } from '../catalog'
 import type { Day } from '../data'
 import { findCourse, useStore } from '../store'
@@ -108,6 +108,7 @@ export default function Courses() {
       </div>
 
       <p className="muted" aria-live="polite">{results.length} {results.length === 1 ? 'course' : 'courses'}</p>
+      <div className="course-planning-note"><div><strong>Choosing what to take next?</strong><p>Check your remaining degree requirements and future terms in Stellic, then compare sections and build a schedule here. Registration happens in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic <ArrowUpRight size={16} /></a></div>
 
       {results.length === 0 && (
         <div className="card"><p>Nothing matches these filters. Try fewer days or <button className="text-button" onClick={clear}>clear them all</button>.</p></div>
@@ -126,6 +127,10 @@ export default function Courses() {
             </div>
           </div>
           <p className="course-desc">{c.desc}</p>
+          <div className="course-availability" aria-label={`Section availability for ${c.code}`}>
+            <strong>At a glance</strong>
+            {c.sections.map(s => <span key={s.id} className={s.seats < s.cap ? 'availability-open' : 'availability-wait'}>Section {s.id}: {s.seats < s.cap ? `${s.cap - s.seats} seats open` : `full · waitlist ${s.waitlist}`}</span>)}
+          </div>
           <ul className="rows sections">
             {c.sections.map(s => {
               const seat = seatState(s)
@@ -163,3 +168,4 @@ export default function Courses() {
     </Page>
   )
 }
+
