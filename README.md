@@ -16,11 +16,24 @@ This is an unofficial concept. It isn't affiliated with Carnegie Mellon. The dem
 - **Policy text in every sidebar.** Registration alone stacks seven info boxes next to your schedule.
 - **Mainframe course names** like "PRIN IMPRTV COMPTATN" and "INTR CMPTR SYSTEMS".
 
+## Beyond SIO
+
+SIO links out to a lot of other CMU sites, so I clicked through each one and sorted them by how deep the fix should go.
+
+- **Rebuilt inside SIO.** The Schedule of Classes is a 2014 servlet: you Cmd-click to pick several departments from a list box, and it shows no open seats and no workload data. It's now **Find courses**, with real search, filters for days, time, units, open seats and "fits my schedule", every section's open seats, and hours a week and ratings from past course evaluations. The final exam schedule is a 16-page PDF exported from a spreadsheet. Now your finals show up on the home page and on **Final exams**, which checks for overlaps, adds them to your calendar in one click, and can look up any course.
+- **Folded into SIO.** The academic calendar PDF is now **Important dates**, which shows only the dates that apply to you and can download them all to your calendar. The Stellic degree audit gets a **Degree progress** summary. The HUB's forms page, which is fillable PDFs you have to save and reopen, is now **Forms**: you search by what you need to do ("withdraw from one course"), and each form shows who signs it and when it's due.
+- **Needs better writing, not a new layout.** Dining, housing, ID cards, Student Financial Services and the other info sites all share CMU's web template already. Their problem is how they're written and organized.
+- **Left alone.** Canvas, Stellic itself and the payment portal are software CMU buys, not CMU's to redesign.
+
+| Final exams | Find courses |
+| --- | --- |
+| ![Final exams](docs/finals.png) | ![Find courses](docs/courses.png) |
+
 ## What changed
 
 - **A home page that's a real hub.** A banner lists what needs you, three cards show enrollment, your balance and spring registration, and the middle holds your week with color-coded classes. Around it are upcoming dates, quick actions, degree progress and campus essentials (housing, meal plan, ID card, insurance, family access). Everything links to its full page.
 - **One layout for every page.** A sidebar with icons groups everything into seven sections, and the pages inside a section open under it. Every page has a title, one sentence on what it's for, and its content in a card.
-- **Search everything with Ctrl K / ⌘K.** It covers all 38 pages and the CMU sites from the old footer.
+- **Search everything with Ctrl K / ⌘K.** It covers all 43 pages and the CMU sites from the old footer.
 - **Full course names everywhere**, with the course number underneath.
 - **Policy moves to "Good to know".** Short expandable notes at the bottom of the page replace the sidebar boxes.
 - **Things you can actually do in the demo:** plan a spring schedule with live conflict checks, register and drop, leave a waitlist, pay part of a bill, change aid permissions and update pronouns. Changes are saved in your browser. "Reset demo" in the sidebar puts everything back.
@@ -38,13 +51,17 @@ The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Stee
 | Section | New page | Old SIO |
 | --- | --- | --- |
 | Academics | Grades and QPA | `/sio/mpa/grades/home` |
+| | Degree progress | Stellic degree audit (summary) |
 | | Enrollment status | `/sio/mpa/grades/enrollmentstatus` |
 | | Enrollment verification | `/sio/mpa/grades/verifications` |
 | | Transcripts | `/sio/mpa/grades/transcripts` |
 | | Graduation and diploma | `/sio/mpa/academicinfo/graduationanddiploma` |
 | Schedule | My schedule | `/sio/mpa/semesterschedule` |
 | | Plan a schedule | `/sio/#schedule-plan` |
+| | Final exams | Final exam schedule (16-page PDF) |
+| | Find courses | Schedule of Classes (`enr-apps.as.cmu.edu`) |
 | | Registration | `/sio/#schedule-registration` |
+| | Important dates | Academic calendar (PDF) |
 | | Time conflicts | `/sio/mpa/schedule/courseconflicts` |
 | | Waitlist history | `/sio/mpa/schedule/waitlisthistory` |
 | | Dropped courses | `/sio/#schedule-drops` |
@@ -72,6 +89,7 @@ The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Stee
 | | Student ID and card number | `/sio/mpa/myinfo/studentidcard` |
 | Documents | Documents | `/sio/mpa/documents` |
 | Help | Contacts | `/sio/mpa/importantcontacts` |
+| | Forms | HUB Forms and Documents page |
 | | Questions | `/sio/mpa/faqs` |
 | | Send feedback | `/sio/mpa/feedback` |
 | | Other CMU sites | the footer's quick links |

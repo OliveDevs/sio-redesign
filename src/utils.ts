@@ -103,3 +103,47 @@ export const greeting = () => {
   const h = TODAY.getHours()
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
+
+// Calendar files (.ics) that open in Apple, Google or Outlook calendar
+export type CalEvent = { title: string; date: string; time?: string; minutes?: number; end?: string; location?: string; note?: string }
+
+function icsStamp(d: Date) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`
+}
+
+function parseTime(t: string) {
+  const [, h, m, ap] = t.match(/(\d+):?(\d+)?\s*(AM|PM)/i) ?? []
+  let hh = Number(h) % 12
+  if (/pm/i.test(ap)) hh += 12
+  return [hh, Number(m ?? 0)]
+}
+
+export function downloadIcs(filename: string, events: CalEvent[]) {
+  const esc = (s: string) => s.replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n')
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SIO redesign//EN']
+  events.forEach((e, i) => {
+    lines.push('BEGIN:VEVENT', `UID:${e.date}-${i}-${e.title.replace(/\W/g, '')}@sio-redesign`, `DTSTAMP:${icsStamp(new Date())}`)
+    if (e.time) {
+      const [h, m] = parseTime(e.time)
+      const start = new Date(`${e.date}T00:00:00`)
+      start.setHours(h, m)
+      const end = new Date(start.getTime() + (e.minutes ?? 180) * 60000)
+      lines.push(`DTSTART:${icsStamp(start)}`, `DTEND:${icsStamp(end)}`)
+    } else {
+      const next = (iso: string) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, '') }
+      lines.push(`DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${next(e.end ?? e.date)}`)
+    }
+    lines.push(`SUMMARY:${esc(e.title)}`)
+    if (e.location) lines.push(`LOCATION:${esc(e.location)}`)
+    if (e.note) lines.push(`DESCRIPTION:${esc(e.note)}`)
+    lines.push('END:VEVENT')
+  })
+  lines.push('END:VCALENDAR')
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

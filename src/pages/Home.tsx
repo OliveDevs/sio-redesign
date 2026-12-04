@@ -1,26 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, CalendarPlus, ChevronRight, CreditCard, FileCheck2, FileText, HeartPulse,
-  House, IdCard, TriangleAlert, Users, Utensils, Wallet,
+  ArrowRight, BadgeCheck, CalendarPlus, ChevronRight, CreditCard, FileCheck2, FileText, HeartPulse,
+  House, IdCard, Search, TriangleAlert, Users, Utensils, Wallet,
 } from 'lucide-react'
-import { dining, emergencyContacts, fall2026, housing, idCard, insurance, keyDates, student, transferCredit, TODAY } from '../data'
+import { dining, emergencyContacts, fall2026, housing, idCard, insurance, keyDates, REQUIRED_UNITS, student, transferCredit, TODAY } from '../data'
+import { FinalsWeek, myFinals } from './Finals'
 import { findCourse, useStore } from '../store'
 import { amountDue, cumulativeQpa, dayList, daysUntil, greeting, money, parseDate, shortDate, time, unitsEarned, units } from '../utils'
 import { colorFor, WeekGrid } from '../components/ui'
 
-const REQUIRED_UNITS = 380 // ECE + BME double major, made up for the demo
-
 export default function Home() {
   const { registered, waitlist, paid, contactsConfirmed } = useStore()
-  const [view, setView] = useState<'week' | 'list'>('week')
+  const finalsSoon = daysUntil(myFinals()[0].date) <= 10
+  const [view, setView] = useState<'finals' | 'week' | 'list'>(finalsSoon ? 'finals' : 'week')
   useEffect(() => { document.title = 'Overview | SIO' }, [])
 
   const due = Math.max(amountDue('Spring 2027') - paid, 0)
   const fallUnits = units(fall2026)
   const springUnits = units(registered.map(findCourse))
   const earned = unitsEarned() + units(transferCredit)
-  const upcoming = keyDates.filter(d => daysUntil(d.date) > 0).slice(0, 3)
+  const upcoming = keyDates.filter(d => d.mine && daysUntil(d.date) > 0).slice(0, 3)
 
   // Monday of this week, for the day numbers in the schedule header
   const monday = new Date(TODAY)
@@ -38,7 +38,7 @@ export default function Home() {
       <div className="home-hello">
         <span className="home-date">{TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
         <h1>{greeting()}, {student.first}</h1>
-        <p className="muted" style={{ fontSize: 16 }}>Last day of fall classes. Finals start Tuesday.</p>
+        <p className="muted" style={{ fontSize: 16 }}>Last day of fall classes. Finals start Monday.</p>
       </div>
 
       <div className="stack">
@@ -87,16 +87,19 @@ export default function Home() {
         <div className="home-grid">
           <section className="card" aria-labelledby="sched-h">
             <div className="card-head">
-              <h2 id="sched-h">Your schedule</h2>
+              <h2 id="sched-h">{view === 'finals' ? 'Your finals' : 'Your schedule'}</h2>
               <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
                 <div className="segmented" role="group" aria-label="Schedule view">
+                  {finalsSoon && <button aria-pressed={view === 'finals'} onClick={() => setView('finals')}>Finals</button>}
                   <button aria-pressed={view === 'week'} onClick={() => setView('week')}>Week</button>
                   <button aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button>
                 </div>
-                <Link to="/schedule" className="link-arrow hide-sm">Full schedule<ArrowUpRight size={16} /></Link>
+                <Link to={view === 'finals' ? '/schedule/finals' : '/schedule'} className="link-arrow hide-sm">{view === 'finals' ? 'All finals' : 'Full schedule'}<ArrowRight size={16} /></Link>
               </div>
             </div>
-            {view === 'week' ? (
+            {view === 'finals' ? (
+              <FinalsWeek compact />
+            ) : view === 'week' ? (
               <WeekGrid courses={fall2026} dates={dates} today={todayIndex} />
             ) : (
               <ul className="rows">
@@ -139,14 +142,15 @@ export default function Home() {
                   )
                 })}
               </ul>
-              <a className="button button-quiet" style={{ width: '100%', marginTop: 16 }} href="https://www.cmu.edu/hub/calendar/index.html" target="_blank" rel="noreferrer">
-                Academic calendar<ArrowUpRight size={16} />
-              </a>
+              <Link className="button button-quiet" style={{ width: '100%', marginTop: 16 }} to="/schedule/dates">
+                All important dates<ArrowRight size={16} />
+              </Link>
             </section>
 
             <section className="card" aria-labelledby="qa-h">
               <div className="card-head"><h2 id="qa-h">Quick actions</h2></div>
               <ul className="actions">
+                <li><Link to="/schedule/courses"><Search size={20} /><span>Find courses</span><ChevronRight size={18} /></Link></li>
                 <li><Link to="/schedule/plan"><CalendarPlus size={20} /><span>Plan next semester</span><ChevronRight size={18} /></Link></li>
                 <li><Link to="/finances/pay"><CreditCard size={20} /><span>Make a payment</span><ChevronRight size={18} /></Link></li>
                 <li><Link to="/academics/transcripts"><FileText size={20} /><span>Order a transcript</span><ChevronRight size={18} /></Link></li>
@@ -161,7 +165,7 @@ export default function Home() {
           <section className="card" aria-labelledby="prog-h">
             <div className="card-head">
               <h2 id="prog-h">Academic progress</h2>
-              <a className="link-arrow" href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<ArrowUpRight size={16} /></a>
+              <Link className="link-arrow" to="/academics/progress">See requirements<ArrowRight size={16} /></Link>
             </div>
             <div className="progress-stats">
               <div><div className="label">Units toward your degree</div><div className="big">{earned} <span className="muted" style={{ fontSize: 18, fontWeight: 600 }}>of {REQUIRED_UNITS}</span></div></div>

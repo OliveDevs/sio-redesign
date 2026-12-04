@@ -38,56 +38,57 @@ export type Course = {
   mode?: 'In person' | 'Remote' | 'Hybrid'
 }
 
-export const fall2026: (Course & { midterm: string; finalExam?: { date: string; time: string; room: string } | null })[] = [
+export type FinalExam = { date: string; time: string; room: string }
+export const fall2026: (Course & { midterm: string; finalExam?: FinalExam | null; finalPaper?: { date: string; time: string } })[] = [
   {
-    code: '18-213', title: 'Introduction to Computer Systems', units: 12, instructor: 'Brian Railing',
+    code: '18-213', title: 'Introduction to Computer Systems', units: 12, instructor: 'Paul Hendricks',
     meetings: [
       { kind: 'Lecture', section: '1', days: ['T', 'R'], start: '12:30', end: '13:50', room: 'Gates Hillman 4401' },
       { kind: 'Recitation', section: 'E', days: ['M'], start: '14:00', end: '14:50', room: 'Wean Hall 5403' },
     ],
-    midterm: 'B', finalExam: { date: '2026-12-10', time: '8:30 AM', room: 'Posner Hall 152' }, mode: 'In person',
+    midterm: 'B', finalExam: { date: '2026-12-08', time: '8:30 AM', room: 'Posner Hall 152' }, mode: 'In person',
   },
   {
-    code: '18-290', title: 'Signals and Systems', units: 12, instructor: 'Aswin Sankaranarayanan',
+    code: '18-290', title: 'Signals and Systems', units: 12, instructor: 'Meera Iyer',
     meetings: [
       { kind: 'Lecture', section: '1', days: ['M', 'W', 'F'], start: '10:00', end: '10:50', room: 'Hamerschlag B103' },
       { kind: 'Recitation', section: 'B', days: ['R'], start: '15:30', end: '16:20', room: 'Scaife Hall 125' },
     ],
-    midterm: 'A', finalExam: { date: '2026-12-12', time: '1:00 PM', room: 'Doherty Hall 2315' }, mode: 'In person',
+    midterm: 'A', finalExam: { date: '2026-12-10', time: '1:00 PM', room: 'Doherty Hall 2315' }, mode: 'In person',
   },
   {
-    code: '21-241', title: 'Matrices and Linear Transformations', units: 11, instructor: 'Clinton Conley',
+    code: '21-241', title: 'Matrices and Linear Transformations', units: 11, instructor: 'Tomas Varga',
     meetings: [
       { kind: 'Lecture', section: '2', days: ['T', 'R'], start: '09:30', end: '10:50', room: 'Doherty Hall A302' },
       { kind: 'Recitation', section: 'K', days: ['W'], start: '13:00', end: '13:50', room: 'Baker Hall 235A' },
     ],
-    midterm: 'A', finalExam: { date: '2026-12-09', time: '5:30 PM', room: 'McConomy Auditorium' }, mode: 'In person',
+    midterm: 'A', finalExam: { date: '2026-12-07', time: '5:30 PM', room: 'McConomy Auditorium' }, mode: 'In person',
   },
   {
-    code: '79-104', title: 'Global Histories', units: 9, instructor: 'Nico Slate',
+    code: '79-104', title: 'Global Histories', units: 9, instructor: 'Ruth Abernathy',
     meetings: [{ kind: 'Lecture', section: 'C', days: ['M', 'W', 'F'], start: '11:00', end: '11:50', room: 'Baker Hall A51' }],
-    midterm: 'A', finalExam: null, mode: 'In person',
+    midterm: 'A', finalExam: null, finalPaper: { date: '2026-12-11', time: '11:59 PM' }, mode: 'In person',
   },
 ]
 
 export const spring2027: Course[] = [
   {
-    code: '18-341', title: 'Logic Design and Verification', units: 12, instructor: 'William Nace',
+    code: '18-341', title: 'Logic Design and Verification', units: 12, instructor: 'Owen Whitlock',
     meetings: [{ kind: 'Lecture', section: 'A', days: ['M', 'W'], start: '14:00', end: '15:20', room: 'Hamerschlag 1107' }],
   },
   {
-    code: '18-310', title: 'Fundamentals of Semiconductor Devices', units: 12, instructor: 'Elias Towe',
+    code: '18-310', title: 'Fundamentals of Semiconductor Devices', units: 12, instructor: 'Sofia Lindqvist',
     meetings: [
       { kind: 'Lecture', section: '1', days: ['T', 'R'], start: '11:00', end: '12:20', room: 'Wean Hall 7500' },
       { kind: 'Recitation', section: 'A', days: ['F'], start: '11:00', end: '11:50', room: 'Hamerschlag 1112' },
     ],
   },
   {
-    code: '21-260', title: 'Differential Equations', units: 9, instructor: 'Giovanni Leoni',
+    code: '21-260', title: 'Differential Equations', units: 9, instructor: 'Marcus Ferreira',
     meetings: [{ kind: 'Lecture', section: '1', days: ['M', 'W', 'F'], start: '09:00', end: '09:50', room: 'Doherty Hall 1212' }],
   },
   {
-    code: '70-311', title: 'Organizational Behavior', units: 9, instructor: 'Rosalind Chow',
+    code: '70-311', title: 'Organizational Behavior', units: 9, instructor: 'Hannah Park',
     meetings: [{ kind: 'Lecture', section: 'B', days: ['T', 'R'], start: '14:00', end: '15:20', room: 'Tepper Quad 1403' }],
   },
 ]
@@ -96,35 +97,37 @@ export const spring2027Waitlist = [
   { code: '05-391', title: 'Designing Human-Centered Software', units: 12, section: 'A', position: 3, of: 18 },
 ]
 
+export const REQUIRED_UNITS = 380 // ECE + BME double major, made up for the demo
+
 // Courses that can be added in the planner
 export const catalog: Course[] = [
   ...spring2027,
   {
-    code: '05-391', title: 'Designing Human-Centered Software', units: 12, instructor: 'Jason Hong',
+    code: '05-391', title: 'Designing Human-Centered Software', units: 12, instructor: 'Leah Okonjo',
     meetings: [{ kind: 'Lecture', section: 'A', days: ['T', 'R'], start: '14:00', end: '15:20', room: 'Newell-Simon 3002' }],
   },
   {
-    code: '18-461', title: 'Introduction to Machine Learning for Engineers', units: 12, instructor: 'Gauri Joshi',
+    code: '18-461', title: 'Introduction to Machine Learning for Engineers', units: 12, instructor: 'Arjun Mehta',
     meetings: [{ kind: 'Lecture', section: '1', days: ['M', 'W'], start: '12:30', end: '13:50', room: 'Hamerschlag B131' }],
   },
   {
-    code: '18-447', title: 'Introduction to Computer Architecture', units: 12, instructor: 'James Hoe',
+    code: '18-447', title: 'Introduction to Computer Architecture', units: 12, instructor: 'Daniel Strauss',
     meetings: [{ kind: 'Lecture', section: 'A', days: ['M', 'W'], start: '14:00', end: '15:20', room: 'Wean Hall 7500' }],
   },
   {
-    code: '15-281', title: 'Artificial Intelligence: Representation and Problem Solving', units: 12, instructor: 'Pat Virtue',
+    code: '15-281', title: 'Artificial Intelligence: Representation and Problem Solving', units: 12, instructor: 'Nora Castillo',
     meetings: [{ kind: 'Lecture', section: '1', days: ['T', 'R'], start: '11:00', end: '12:20', room: 'Gates Hillman 4401' }],
   },
   {
-    code: '60-223', title: 'Introduction to Physical Computing', units: 10, instructor: 'Robert Zacharias',
+    code: '60-223', title: 'Introduction to Physical Computing', units: 10, instructor: 'Felix Moreau',
     meetings: [{ kind: 'Lecture', section: 'A', days: ['T', 'R'], start: '08:00', end: '09:50', room: 'Hunt Library A10' }],
   },
   {
-    code: '57-173', title: 'Survey of Western Music History', units: 9, instructor: 'Anne Elise Thomas',
+    code: '57-173', title: 'Survey of Western Music History', units: 9, instructor: 'Clara Benson',
     meetings: [{ kind: 'Lecture', section: 'A', days: ['M', 'W', 'F'], start: '13:00', end: '13:50', room: 'College of Fine Arts 157' }],
   },
   {
-    code: '85-211', title: 'Cognitive Psychology', units: 9, instructor: 'Erik Thiessen',
+    code: '85-211', title: 'Cognitive Psychology', units: 9, instructor: 'Isaac Rowe',
     meetings: [{ kind: 'Lecture', section: '1', days: ['M', 'W'], start: '15:30', end: '16:50', room: 'Baker Hall A51' }],
   },
 ]
@@ -201,14 +204,27 @@ export const enrollment = [
   { term: 'Fall 2024', status: 'Completed', units: 46, level: 'Full time' },
 ]
 
-export const keyDates = [
-  { date: '2026-12-04', label: 'Last day of fall classes' },
-  { date: '2026-12-08', label: 'Final exams begin' },
-  { date: '2026-12-15', label: 'Final exams end' },
-  { date: '2026-12-21', label: 'Final grades posted' },
-  { date: '2027-01-04', label: 'Spring bill due' },
-  { date: '2027-01-11', label: 'Spring classes begin' },
-  { date: '2027-01-25', label: 'Last day to add spring courses' },
+export type KeyDate = { date: string; end?: string; label: string; kind: 'academic' | 'money' | 'campus'; mine: boolean; note?: string }
+
+// Loosely based on the public 2026–27 calendar, but treat every date as made up.
+export const keyDates: KeyDate[] = [
+  { date: '2026-11-16', end: '2026-11-20', label: 'Spring registration week', kind: 'academic', mine: false },
+  { date: '2026-12-04', label: 'Last day of fall classes', kind: 'academic', mine: true },
+  { date: '2026-12-07', end: '2026-12-13', label: 'Final exams', kind: 'academic', mine: true, note: 'You have 3 finals and 1 final paper.' },
+  { date: '2026-12-10', label: 'Sign up to stay in housing over break', kind: 'campus', mine: true },
+  { date: '2026-12-14', label: 'Make-up exam day', kind: 'academic', mine: false, note: 'Only if your instructor moves your final here.' },
+  { date: '2026-12-21', label: 'Final grades posted', kind: 'academic', mine: true },
+  { date: '2027-01-04', label: 'Spring bill due', kind: 'money', mine: true },
+  { date: '2027-01-15', label: 'Residence halls reopen', kind: 'campus', mine: true },
+  { date: '2027-01-19', label: 'Spring classes begin', kind: 'academic', mine: true },
+  { date: '2027-02-01', label: 'Last day to add spring courses', kind: 'academic', mine: true },
+  { date: '2027-03-01', label: 'Last day to drop a course without a W', kind: 'academic', mine: true },
+  { date: '2027-03-08', end: '2027-03-12', label: 'Spring break', kind: 'academic', mine: true },
+  { date: '2027-04-05', label: 'Last day for pass/no pass or withdrawal', kind: 'academic', mine: true },
+  { date: '2027-04-12', end: '2027-04-16', label: 'Fall 2027 registration week', kind: 'academic', mine: true },
+  { date: '2027-04-30', label: 'Last day of spring classes', kind: 'academic', mine: true },
+  { date: '2027-05-03', end: '2027-05-09', label: 'Spring final exams', kind: 'academic', mine: true },
+  { date: '2027-05-16', label: 'Commencement', kind: 'academic', mine: false },
 ]
 
 // Finances

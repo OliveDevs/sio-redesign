@@ -10,6 +10,9 @@ import * as F from './pages/Finances'
 import * as C from './pages/Campus'
 import * as M from './pages/MyInfo'
 import * as H from './pages/Help'
+import Finals from './pages/Finals'
+import Courses from './pages/Courses'
+import * as X from './pages/More'
 
 const routes: Record<string, ComponentType> = {
   '/academics/grades': A.Grades,
@@ -18,6 +21,11 @@ const routes: Record<string, ComponentType> = {
   '/academics/transcripts': A.Transcripts,
   '/academics/graduation': A.Graduation,
   '/schedule': S.MySchedule,
+  '/schedule/finals': Finals,
+  '/schedule/courses': Courses,
+  '/schedule/dates': X.Dates,
+  '/academics/progress': X.Progress,
+  '/help/forms': X.Forms,
   '/schedule/plan': S.Plan,
   '/schedule/registration': S.Registration,
   '/schedule/conflicts': S.Conflicts,
