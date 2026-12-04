@@ -1,7 +1,7 @@
 // Every page in SIO, grouped the way students think about them.
 // The old SIO path is kept so each new page can be traced back to the original.
 
-export type PageInfo = { path: string; title: string; old: string; keywords?: string }
+export type PageInfo = { path: string; title: string; old: string; keywords?: string; group?: string }
 export type Section = { id: string; label: string; path: string; pages: PageInfo[] }
 
 export const sections: Section[] = [
@@ -18,7 +18,7 @@ export const sections: Section[] = [
       { path: '/schedule/dropped', title: 'Dropped courses', old: '/sio/#schedule-drops', keywords: 'withdraw drop' },
     ],
   },  {
-    id: 'academics', label: 'Grades & progress', path: '/academics/grades', pages: [
+    id: 'academics', label: 'Academics', path: '/academics/grades', pages: [
       { path: '/academics/grades', title: 'Grades and QPA', old: '/sio/mpa/grades/home', keywords: 'gpa transcript midterm final ap transfer voucher' },
       { path: '/academics/progress', title: 'Degree progress', old: 'Stellic degree audit (summary)', keywords: 'requirements audit stellic major' },
       { path: '/academics/enrollment', title: 'Enrollment status', old: '/sio/mpa/grades/enrollmentstatus', keywords: 'full time part time units' },
@@ -28,21 +28,21 @@ export const sections: Section[] = [
     ],
   },  {
     id: 'finances', label: 'Finances & aid', path: '/finances', pages: [
-      { path: '/finances', title: 'Balance', old: '/sio/#finances-home', keywords: 'finances home amount due bill tuition' },
-      { path: '/finances/pay', title: 'Make a payment', old: '/sio/#finances-paynow', keywords: 'pay now bank' },
-      { path: '/finances/invoices', title: 'Invoices', old: '/sio/#finances-invoices', keywords: 'bill statement' },
-      { path: '/finances/activity', title: 'Account activity', old: '/sio/mpa/finances/accountactivity', keywords: 'charges transactions' },
-      { path: '/finances/bank-accounts', title: 'Bank accounts', old: '/sio/mpa/finances/bankaccounts', keywords: 'refund direct deposit' },
-      { path: '/finances/bank-activity', title: 'Bank account activity', old: '/sio/#finances-bankaccountactivity', keywords: 'refunds payments' },
-      { path: '/finances/aid', title: 'Financial aid', old: 'fao.andrew.cmu.edu (My Student Aid)', keywords: 'grant scholarship award' },
-      { path: '/finances/aid-permissions', title: 'Aid permissions', old: '/sio/#finances-titleIVAuth', keywords: 'title iv authorization' },
-      { path: '/finances/loans', title: 'Federal loans', old: '/sio/#finances-federalloansummary', keywords: 'loan summary subsidized' },
-      { path: '/finances/1098-t', title: '1098-T tax form', old: '/sio/mpa/finances/irstuitionstatement', keywords: 'irs tuition statement tax' },
-      { path: '/finances/earnings', title: 'Student job earnings', old: '/sio/#finances-taxableearnings', keywords: 'taxable w-2 work' },
+      { path: '/finances', group: 'Student account', title: 'Balance', old: '/sio/#finances-home', keywords: 'finances home amount due bill tuition' },
+      { path: '/finances/invoices', group: 'Student account', title: 'Invoices', old: '/sio/#finances-invoices', keywords: 'bill statement' },
+      { path: '/finances/activity', group: 'Student account', title: 'Account activity', old: '/sio/mpa/finances/accountactivity', keywords: 'charges transactions' },
+      { path: '/finances/pay', group: 'Payments & banking', title: 'Make a payment', old: '/sio/#finances-paynow', keywords: 'pay now bank' },
+      { path: '/finances/bank-accounts', group: 'Payments & banking', title: 'Bank accounts', old: '/sio/mpa/finances/bankaccounts', keywords: 'refund direct deposit' },
+      { path: '/finances/bank-activity', group: 'Payments & banking', title: 'Bank account activity', old: '/sio/#finances-bankaccountactivity', keywords: 'refunds payments' },
+      { path: '/finances/aid', group: 'Financial aid', title: 'Financial aid', old: 'fao.andrew.cmu.edu (My Student Aid)', keywords: 'grant scholarship award' },
+      { path: '/finances/aid-permissions', group: 'Financial aid', title: 'Aid permissions', old: '/sio/#finances-titleIVAuth', keywords: 'title iv authorization' },
+      { path: '/finances/loans', group: 'Financial aid', title: 'Federal loans', old: '/sio/#finances-federalloansummary', keywords: 'loan summary subsidized' },
+      { path: '/finances/1098-t', group: 'Tax documents', title: '1098-T tax form', old: '/sio/mpa/finances/irstuitionstatement', keywords: 'irs tuition statement tax' },
+      { path: '/finances/earnings', group: 'Tax documents', title: 'Student job earnings', old: '/sio/#finances-taxableearnings', keywords: 'taxable w-2 work' },
     ],
   },  {
-    id: 'documents', label: 'Documents', path: '/documents', pages: [
-      { path: '/documents', title: 'Documents', old: '/sio/mpa/documents', keywords: 'pdf download invoice letter' },
+    id: 'documents', label: 'Documents & requests', path: '/documents', pages: [
+      { path: '/documents', title: 'Documents & requests', old: '/sio/mpa/documents', keywords: 'pdf download invoice letter transcript verification request' },
     ],
   },
   {
@@ -63,12 +63,12 @@ export const sections: Section[] = [
       { path: '/me/ids', title: 'Student ID and card number', old: '/sio/mpa/myinfo/studentidcard' },
     ],
   },  {
-    id: 'help', label: 'Help & contacts', path: '/help/contacts', pages: [
+    id: 'help', label: 'Resources & help', path: '/help/links', pages: [
+      { path: '/help/links', title: 'Resource directory', old: 'SIO footer quick links', keywords: 'canvas calendar catalog stellic other cmu sites resources links' },
       { path: '/help/contacts', title: 'Contacts', old: '/sio/mpa/importantcontacts', keywords: 'advisor hub phone' },
       { path: '/help/forms', title: 'Forms', old: 'HUB Forms and Documents page', keywords: 'pdf petition leave withdrawal audit pass no pass release' },
       { path: '/help/faq', title: 'Questions', old: '/sio/mpa/faqs', keywords: 'faq help' },
       { path: '/help/feedback', title: 'Send feedback', old: '/sio/mpa/feedback' },
-      { path: '/help/links', title: 'Other CMU sites', old: 'SIO footer quick links', keywords: 'canvas calendar catalog stellic' },
     ],
   },]
 
@@ -78,3 +78,4 @@ export const sectionFor = (pathname: string) =>
   sections.find(s => s.pages.some(p => p.path === pathname))
 
 export const pageFor = (pathname: string) => allPages.find(p => p.path === pathname)
+
