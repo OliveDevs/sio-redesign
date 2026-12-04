@@ -22,7 +22,7 @@ export default function Home() {
       <div className="hub-welcome-inner">
         <span className="hub-identity">Carnegie Mellon University <span aria-hidden="true">/</span> Student Information Online</span>
         <span className="home-date">{TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-        <h1>Welcome to SIO<span className="hub-period">.</span></h1>
+        <h1>Welcome to SIO</h1>
         <p>Good to see you, {student.first}. What do you need today?</p>
       </div>
       <a className="hub-photo-credit" href="https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg" target="_blank" rel="noreferrer">Campus photo: Dllu · CC BY-SA 4.0 · cropped</a>

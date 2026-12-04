@@ -141,7 +141,7 @@ export default function Finals() {
           <input id="fq" className="input" placeholder="Course number or name, like 15-213" value={q} onChange={e => setQ(e.target.value)} />
         </div>
         {shown.length === 0 ? <p className="muted">No fall final matches “{q}”. Some courses end with a paper or project instead.</p> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead><tr><th>Course</th><th>When</th><th className="hide-sm">Room</th></tr></thead>
               <tbody>

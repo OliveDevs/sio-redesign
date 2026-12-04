@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { enrollment, gradeHistory, student, transcriptOrders, transferCredit, vouchers } from '../data'
-import { cumulativeQpa, qpaHistory, termQpa, unitsEarned, units } from '../utils'
+import { cumulativeQpa, downloadSample, qpaHistory, termQpa, unitsEarned, units } from '../utils'
+import { useStore } from '../store'
 import { Chart, External, Facts, Page, Section, Status } from '../components/ui'
 
 export function Grades() {
@@ -16,10 +17,10 @@ export function Grades() {
 
   return (
     <Page
-      intro={`Cumulative QPA ${cumulativeQpa().toFixed(2)} across ${unitsEarned()} units earned.`}
+      intro={`Cumulative QPA ${cumulativeQpa().toFixed(2)} across ${unitsEarned()} units earned at CMU. AP and transfer credit is listed separately.`}
       actions={<>
         <button className="button button-quiet" onClick={() => window.print()}>Print</button>
-        <button className="button button-quiet" onClick={() => alert('In the real SIO this downloads your unofficial record as a PDF.')}>Unofficial record (PDF)</button>
+        <button className="button button-quiet" onClick={() => downloadSample('Unofficial record', new Date().toISOString().slice(0, 10))}>Unofficial record (PDF)</button>
       </>}
       notes={[
         { q: 'When do final grades show up?', a: <p>Fall final grades are posted Dec 21. Midterm grades disappear once finals are in. Undergraduates only see plus and minus grades at midterm.</p> },
@@ -42,7 +43,7 @@ export function Grades() {
         }
       >
         {showTransfer ? (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead><tr><th>Counts as</th><th>From</th><th className="num">Units</th></tr></thead>
               <tbody>
@@ -58,7 +59,7 @@ export function Grades() {
             <p className="muted small" style={{ marginTop: 12 }}>These count toward your degree but have no grade and don't affect QPA.</p>
           </div>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead>
                 <tr><th>Course</th><th className="num">Units</th>{isCurrent ? <th className="num">Midterm</th> : null}<th className="num">Final</th></tr>
@@ -87,7 +88,7 @@ export function Grades() {
         )}
       </Section>
 
-      <Section title="QPA over time" aside={<span className="muted small"><span style={{ color: 'var(--red)' }}>Solid</span> is each semester, dashed is cumulative</span>}>
+      <Section title="QPA over time" aside={<span className="muted small"><span style={{ color: 'var(--red-ink)' }}>Solid</span> is each semester, dashed is cumulative</span>}>
         <Chart points={hist.map(h => ({ label: h.short, a: h.semester, b: h.cumulative }))} />
       </Section>
     </Page>
@@ -97,7 +98,7 @@ export function Grades() {
 export function Enrollment() {
   return (
     <Page intro="Whether you count as enrolled full time, by semester. Insurance companies and loan servicers ask for this.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Semester</th><th>Status</th><th>Load</th><th className="num">Units</th></tr></thead>
           <tbody>
@@ -154,27 +155,58 @@ export function Verification() {
 }
 
 export function Transcripts() {
+  const { transcriptOrders: placed, set } = useStore()
+  const [ordering, setOrdering] = useState(false)
+  const [to, setTo] = useState('')
+  const [type, setType] = useState('Electronic')
+  const orders = [...placed, ...transcriptOrders]
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!to.trim()) return
+    const d = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    set({ transcriptOrders: [{ date: d, to: to.trim(), type, status: type === 'Electronic' ? 'Sending today' : 'Printing, 3 to 5 days' }, ...placed] })
+    setOrdering(false); setTo('')
+  }
   return (
     <Page
       intro="Order an official transcript for a job, internship or grad school. Electronic copies arrive the same day."
-      actions={<button className="button" onClick={() => alert('In the real SIO this opens the transcript ordering service.')}>Order a transcript</button>}
+      actions={!ordering && <button className="button" onClick={() => setOrdering(true)}>Order a transcript</button>}
       notes={[
         { q: 'How much does it cost?', a: <p>Electronic transcripts are free. Printed copies have a mailing fee that depends on where they go.</p> },
         { q: 'Is there anything blocking my transcript?', a: <p>No. Holds from unpaid balances or missing paperwork would show here.</p> },
         { q: 'I just need to see my grades', a: <p>Use <Link to="/academics/grades">Grades and QPA</Link> and download the unofficial record. It's free and instant.</p> },
       ]}
     >
+      {ordering && (
+        <Section title="New order">
+          <form className="form" onSubmit={submit}>
+            <div className="field">
+              <label htmlFor="t-to">Send to</label>
+              <input id="t-to" className="input" value={to} onChange={e => setTo(e.target.value)} placeholder="School, employer or your own email" />
+            </div>
+            <div className="field">
+              <label htmlFor="t-type">Type</label>
+              <select id="t-type" className="input" value={type} onChange={e => setType(e.target.value)}><option>Electronic</option><option>Printed, mailed</option></select>
+              <span className="hint">Electronic is free. Printed copies have a mailing fee.</span>
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <button className="button">Place order</button>
+              <button type="button" className="button button-quiet" onClick={() => setOrdering(false)}>Cancel</button>
+            </div>
+          </form>
+        </Section>
+      )}
       <Section title="Past orders">
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
           <table>
             <thead><tr><th>Ordered</th><th>Sent to</th><th>Type</th><th>Status</th></tr></thead>
             <tbody>
-              {transcriptOrders.map(o => (
-                <tr key={o.date}>
+              {orders.map((o, i) => (
+                <tr key={o.date + o.to + i}>
                   <td className="nowrap">{o.date}</td>
                   <td>{o.to}</td>
                   <td>{o.type}</td>
-                  <td><Status tone="good">{o.status}</Status></td>
+                  <td><Status tone={o.status.startsWith('Delivered') ? 'good' : 'wait'}>{o.status}</Status></td>
                 </tr>
               ))}
             </tbody>

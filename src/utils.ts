@@ -147,3 +147,13 @@ export function downloadIcs(filename: string, events: CalEvent[]) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+export function downloadSample(name: string, issued: string) {
+  const blob = new Blob([`SIO REDESIGN - SAMPLE ONLY\n\n${name}\nIssued: ${issued}\n\nThis is a fictional demonstration file, not a CMU document or official record.\n`], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `sample-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

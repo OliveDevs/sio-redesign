@@ -44,8 +44,8 @@ export function MySchedule() {
       {courses.length > 0 ? <WeekGrid courses={courses} /> : <p className="muted">You aren't registered for anything in {term} yet. <Link to="/schedule/registration">Go to registration</Link>.</p>}
 
       <Section title="Classes">
-        <div className="table-wrap">
-          <table>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+          <table className="stack">
             <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Instructor</th><th className="num">Units</th></tr></thead>
             <tbody>
               {courses.map(c => (
@@ -131,8 +131,8 @@ export function Plan() {
 
       <Section title="Your plan" aside={<span className="muted">{units(courses)} of {MAX_UNITS} units, about {Math.round(hours)} hours a week</span>}>
         {rows.length === 0 ? <p className="muted">Your plan is empty. Search for a course above or <Link to="/schedule/courses">browse all courses</Link>.</p> : (
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+            <table className="stack plan-table">
               <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Past students say</th><th>Status</th><th className="num">Units</th><th /></tr></thead>
               <tbody>
                 {rows.map(({ key, c, sc }) => (
@@ -199,7 +199,7 @@ export function Registration() {
       {flash && <p className="flash" role="status" style={{ marginTop: 20 }}>{flash}</p>}
 
       <Section title="Registered">
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
           <table>
             <thead><tr><th>Course</th><th>Meets</th><th className="num">Units</th><th /></tr></thead>
             <tbody>
@@ -283,7 +283,7 @@ export function Conflicts() {
 export function WaitlistHistory() {
   return (
     <Page intro="Every waitlist you've joined and how it ended.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Course</th><th>Semester</th><th>Outcome</th></tr></thead>
           <tbody>
@@ -304,7 +304,7 @@ export function WaitlistHistory() {
 export function Dropped() {
   return (
     <Page intro="Courses you registered for and later dropped. Drops before the deadline don't appear on your transcript.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Course</th><th>Semester</th><th>Dropped</th><th className="num">Units</th></tr></thead>
           <tbody>
