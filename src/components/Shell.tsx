@@ -1,22 +1,37 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import {
+  BarChart3, Building2, CalendarDays, CircleHelp, FileText, House, Landmark, Menu, Moon, Search, Sun, UserRound, X, type LucideIcon,
+} from 'lucide-react'
 import { allPages, sectionFor, sections } from '../nav'
 import { otherSites, student } from '../data'
 import { useStore } from '../store'
 
 type Theme = 'light' | 'dark'
 
+const icons: Record<string, LucideIcon> = {
+  schedule: CalendarDays,
+  academics: BarChart3,
+  finances: Landmark,
+  documents: FileText,
+  campus: Building2,
+  me: UserRound,
+  help: CircleHelp,
+}
+
+export const initials = `${student.first[0]}${student.last[0]}`
+
 function useTheme(): [Theme, () => void] {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       const saved = localStorage.getItem('sio-theme') as Theme | null
       if (saved) return saved
-    } catch { /* ignore */ }
+    } catch { /* storage unavailable */ }
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('sio-theme', theme) } catch { /* ignore */ }
+    try { localStorage.setItem('sio-theme', theme) } catch { /* storage unavailable */ }
   }, [theme])
   return [theme, () => setTheme(t => (t === 'light' ? 'dark' : 'light'))]
 }
@@ -41,58 +56,87 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [])
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+  const help = sections.find(s => s.id === 'help')!
+  const main = sections.filter(s => s.id !== 'help')
+
+  const navItem = (s: typeof sections[number]) => {
+    const Icon = icons[s.id]
+    const open = current?.id === s.id
+    return (
+      <li key={s.id}>
+        <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`}>
+          <Icon size={20} />{s.label}
+        </NavLink>
+        {open && s.pages.length > 1 && (
+          <ul className="nav-sub">
+            {s.pages.map(p => <li key={p.path}><NavLink to={p.path} end className="nav-sublink">{p.title}</NavLink></li>)}
+          </ul>
+        )}
+      </li>
+    )
+  }
 
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
-      <div className="topbar">
-        <Link to="/" className="wordmark"><span className="wordmark-sio">SIO</span></Link>
-        <div style={{ display: 'flex', gap: 16 }}>
-          <button className="text-button" onClick={() => setSearchOpen(true)}>Search</button>
-          <button className="text-button" aria-expanded={menuOpen} onClick={() => setMenuOpen(o => !o)}>{menuOpen ? 'Close' : 'Menu'}</button>
-        </div>
-      </div>
+      <a className="skip" href="#content">Skip to content</a>
       <div className="shell">
+        <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
-          <Link to="/" className="wordmark">
-            <span className="wordmark-sio">SIO</span>
-            <span className="wordmark-cmu">Carnegie Mellon student information</span>
-          </Link>
-          <button className="search-trigger" onClick={() => setSearchOpen(true)}>
-            <span>Search SIO</span>
-            <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-          </button>
-          <ul className="nav-list">
-            <li><NavLink to="/" end className="nav-link">Home</NavLink></li>
-            {sections.map(s => {
-              const open = current?.id === s.id
-              return (
-                <li key={s.id}>
-                  <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`}>{s.label}</NavLink>
-                  {open && (
-                    <ul className="nav-sub">
-                      {s.pages.map(p => (
-                        <li key={p.path}><NavLink to={p.path} end className="nav-sublink">{p.title}</NavLink></li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          <div className="nav-foot">
-            <span className="who">{student.first} {student.last}</span>
-            <span>{student.andrewId}</span>
-            <button className="text-button" onClick={toggleTheme}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
-            <button className="text-button" onClick={reset}>Reset demo</button>
+          <div className="plaid" aria-hidden />
+          <div className="nav-inner">
+            <Link to="/" className="cmu" aria-label="SIO home">
+              <span className="cmu-mark" aria-hidden />
+              <span className="cmu-name">Carnegie Mellon<br />University</span>
+            </Link>
+            <div className="sio">
+              <div className="sio-big">SIO</div>
+              <div className="sio-small">Student Information Online</div>
+            </div>
+            <ul className="nav-list">
+              <li>
+                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Overview</NavLink>
+              </li>
+              {main.map(navItem)}
+            </ul>
+            <div className="nav-foot">
+              <ul className="nav-list">{navItem(help)}</ul>
+              <Link to="/me" className="me-card">
+                <span className="avatar">{initials}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span className="me-name" style={{ display: 'block' }}>{student.first} {student.last}</span>
+                  <span className="me-role">Undergraduate, {student.classYear.toLowerCase()}</span>
+                </span>
+              </Link>
+              <button className="text-button small" style={{ padding: '0 12px' }} onClick={reset}>Reset demo</button>
+            </div>
           </div>
         </nav>
-        <main id="main" className="main">
-          {children}
+        </div>
+
+        <div className="main">
+          <header className="topbar">
+            <Link to="/" className="topbar-brand"><span className="cmu-mark" aria-hidden />SIO</Link>
+            <div className="topbar-right">
+              <button className="search" onClick={() => setSearchOpen(true)} aria-label="Search SIO">
+                <Search size={18} />
+                <span>Search SIO</span>
+                <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+              </button>
+              <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+                {theme === 'light' ? <Sun size={16} /> : <Moon size={16} />}
+                {theme === 'light' ? 'Light' : 'Dark'}
+              </button>
+              <Link to="/me" className="avatar avatar-sm" aria-label="My information" style={{ color: '#fff', textDecoration: 'none' }}>{initials}</Link>
+              <button className="menu-button" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(o => !o)}>
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </header>
+          <main id="content" className="content">{children}</main>
           <footer className="site-foot">
-            This is an unofficial redesign concept. Every name, grade and dollar amount is made up. It is not affiliated with Carnegie Mellon University.
+            Unofficial redesign concept with made-up data. Not affiliated with Carnegie Mellon University.
           </footer>
-        </main>
+        </div>
       </div>
       {searchOpen && <CommandMenu onClose={() => setSearchOpen(false)} />}
     </>
@@ -109,7 +153,7 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
   const listRef = useRef<HTMLUListElement>(null)
 
   const items: Item[] = useMemo(() => [
-    { label: 'Home', hint: 'Overview', to: '/', keywords: 'dashboard start' },
+    { label: 'Overview', hint: 'Home', to: '/', keywords: 'home dashboard start' },
     ...allPages.map(p => ({ label: p.title, hint: p.section.label, to: p.path, keywords: `${p.section.label} ${p.keywords ?? ''}` })),
     ...otherSites.map(s => ({ label: s.label, hint: 'Opens another CMU site', href: s.href, keywords: 'link external' })),
   ], [])
@@ -121,8 +165,8 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
       .map(it => {
         const hay = `${it.label} ${it.keywords}`.toLowerCase()
         if (!terms.every(t => hay.includes(t))) return null
-        const score = it.label.toLowerCase().startsWith(terms[0]) ? 0 : it.label.toLowerCase().includes(terms[0]) ? 1 : 2
-        return { it, score }
+        const l = it.label.toLowerCase()
+        return { it, score: l.startsWith(terms[0]) ? 0 : l.includes(terms[0]) ? 1 : 2 }
       })
       .filter((x): x is { it: Item; score: number } => !!x)
       .sort((a, b) => a.score - b.score)
@@ -131,9 +175,7 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
 
   useEffect(() => { input.current?.focus() }, [])
   useEffect(() => { setSel(0) }, [q])
-  useEffect(() => {
-    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [sel])
+  useEffect(() => { listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }) }, [sel])
 
   const go = (it: Item) => {
     onClose()
@@ -144,32 +186,32 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
   return (
     <div className="cmd-backdrop" onMouseDown={onClose}>
       <div className="cmd" role="dialog" aria-modal="true" aria-label="Search SIO" onMouseDown={e => e.stopPropagation()}>
-        <input
-          ref={input}
-          value={q}
-          placeholder="Jump to grades, a payment, your room…"
-          aria-label="Search pages"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="cmd-results"
-          onChange={e => setQ(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Escape') onClose()
-            if (e.key === 'ArrowDown') { e.preventDefault(); setSel(s => Math.min(s + 1, results.length - 1)) }
-            if (e.key === 'ArrowUp') { e.preventDefault(); setSel(s => Math.max(s - 1, 0)) }
-            if (e.key === 'Enter' && results[sel]) go(results[sel])
-          }}
-        />
+        <div className="cmd-input">
+          <Search size={20} />
+          <input
+            ref={input}
+            value={q}
+            placeholder="Jump to grades, a payment, your room…"
+            aria-label="Search pages"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmd-results"
+            onChange={e => setQ(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') onClose()
+              if (e.key === 'ArrowDown') { e.preventDefault(); setSel(s => Math.min(s + 1, results.length - 1)) }
+              if (e.key === 'ArrowUp') { e.preventDefault(); setSel(s => Math.max(s - 1, 0)) }
+              if (e.key === 'Enter' && results[sel]) go(results[sel])
+            }}
+          />
+        </div>
         {results.length === 0 ? (
           <p className="empty">Nothing matches “{q}”. Try a word like tuition, room or transcript.</p>
         ) : (
           <ul id="cmd-results" role="listbox" ref={listRef}>
             {results.map((it, i) => (
               <li key={it.label + it.hint} role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)}>
-                <a
-                  href={it.href ?? '#' + it.to}
-                  onClick={e => { e.preventDefault(); go(it) }}
-                >
+                <a href={it.href ?? '#' + it.to} onClick={e => { e.preventDefault(); go(it) }}>
                   <span>{it.label}</span>
                   <span className="muted small">{it.hint}</span>
                 </a>
