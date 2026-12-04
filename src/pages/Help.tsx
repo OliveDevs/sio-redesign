@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { contacts, documents, otherSites, student } from '../data'
 import { date } from '../utils'
 import { External, Notes, Page } from '../components/ui'
+import { resourceCategories, resourceCategory } from '../resources'
 
 export function Contacts() {
   return (
@@ -27,8 +28,19 @@ export function Contacts() {
 }
 
 export function Documents() {
+  const [tab, setTab] = useState<'documents' | 'requests'>('documents')
   return (
-    <Page intro="Letters, bills and tax forms we've sent you, newest first.">
+    <Page intro="Find a document you've received, or request an official record.">
+      <div className="segmented document-tabs" role="group" aria-label="Document view">
+        <button aria-pressed={tab === 'documents'} onClick={() => setTab('documents')}>My documents</button>
+        <button aria-pressed={tab === 'requests'} onClick={() => setTab('requests')}>Request a document</button>
+      </div>
+      {tab === 'requests' ? <div className="request-list">
+        <Link to="/academics/transcripts"><strong>Order a transcript →</strong><span className="muted">Request a record of your courses and grades.</span></Link>
+        <Link to="/academics/verification"><strong>Get enrollment verification →</strong><span className="muted">Request a letter confirming your enrollment.</span></Link>
+        <Link to="/help/forms"><strong>Find a form →</strong><span className="muted">Browse petitions, academic requests and HUB forms.</span></Link>
+      </div> : <>
+      <p className="muted small">Demo documents. Downloads contain a clearly marked sample text file, not an official record.</p>
       <ul className="rows">
         {documents.map(d => (
           <li key={d.name} className="row">
@@ -36,10 +48,19 @@ export function Documents() {
               <div className="row-title">{d.name}</div>
               <div className="muted small">{date(d.date)}, PDF, {d.size}</div>
             </div>
-            <a href="#" onClick={e => { e.preventDefault(); alert('In the real SIO this downloads the PDF.') }}>Download</a>
+            <button className="text-button" onClick={() => {
+              const blob = new Blob([`SIO REDESIGN — SAMPLE ONLY\n\n${d.name}\nIssued: ${d.date}\n\nThis is a fictional demonstration file, not a CMU document or official record.\n`], { type: 'text/plain;charset=utf-8' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = `sample-${d.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`
+              a.click()
+              setTimeout(() => URL.revokeObjectURL(url), 1000)
+            }}>Download sample<span className="visually-hidden">: {d.name}</span></button>
           </li>
         ))}
       </ul>
+      </>}
     </Page>
   )
 }
@@ -90,11 +111,27 @@ export function Feedback() {
 }
 
 export function Links() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All resources')
+  const filtered = useMemo(() => {
+    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+    return otherSites.filter(s => (category === 'All resources' || resourceCategory(s.label) === category) && terms.every(t => `${s.label} ${resourceCategory(s.label)} ${s.href}`.toLowerCase().includes(t)))
+  }, [query, category])
   return (
-    <Page title="Other CMU sites" intro="Sites outside SIO that students use often. Each opens in a new tab.">
-      <ul className="shortcuts">
-        {otherSites.map(s => <li key={s.label}><External href={s.href}>{s.label}</External></li>)}
-      </ul>
+    <Page title="Resource directory" intro="Every CMU resource from the original SIO, organized by what you need." bare>
+      <div className="card resource-controls">
+        <div className="field"><label htmlFor="resource-search">Find a resource</label><input id="resource-search" type="search" className="input" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Canvas, housing, financial aid…" /></div>
+        <div className="field"><label htmlFor="resource-category">Category</label><select id="resource-category" className="input" value={category} onChange={e => setCategory(e.target.value)}><option>All resources</option>{resourceCategories.map(c => <option key={c}>{c}</option>)}</select></div>
+      </div>
+      <p className="muted small" role="status">{filtered.length} of {otherSites.length} resources · External sites open in a new tab.</p>
+      {filtered.length === 0 ? <div className="card"><p>No resources match your search.</p><button className="text-button" onClick={() => { setQuery(''); setCategory('All resources') }}>Clear filters</button></div> : <div className="resource-grid">
+        {resourceCategories.map(c => {
+          const sites = filtered.filter(s => resourceCategory(s.label) === c)
+          return sites.length > 0 && <section className="card" key={c} aria-label={c}><h2>{c}</h2><ul className="resource-list">{sites.map(s => <li key={s.label}><External href={s.href}>{s.label}<span aria-hidden> ↗</span></External></li>)}</ul></section>
+        })}
+      </div>}
+      <div className="resource-support"><span>Not sure where to start?</span><Link to="/help/contacts">Find your advisor or HUB contact →</Link><Link to="/help/forms">Browse forms →</Link></div>
     </Page>
   )
 }
+
