@@ -576,10 +576,27 @@ details[open]:last-of-type summary { padding-bottom: 14px; }
 .student-home .hub-path strong { font-family: var(--serif); font-size: 21px; }
 .student-home .hub-today .section-head h2 { font-family: var(--serif); font-size: 24px; }
 .student-home .agenda-course strong { font-family: var(--serif); font-size: 18px; }
+.course-availability { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; font-size: 12px; }
+.course-availability strong { margin-right: 4px; color: var(--muted); }
+.course-availability span { display: inline-block; padding: 5px 9px; border-radius: 3px; font-weight: 700; }
+.availability-open { color: var(--green); background: var(--c4-bg); }
+.availability-wait { color: var(--amber-ink); background: var(--amber-bg); }
+.course-planning-note { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 16px 20px; border-left: 5px solid var(--red); background: var(--card); }
+.course-planning-note p, .planning-context { color: var(--muted); font-size: 13px; }
+.course-planning-note a { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 700; }
+.planning-context { max-width: 75ch; padding: 14px 18px; border-left: 4px solid var(--red); background: var(--card); }
+/* A restrained version of the original red university header and dark SIO bar. */
+.nav-col { border-top: 8px solid #a6192e; }
+.nav .plaid { height: 4px; background: repeating-linear-gradient(90deg, #b21d35 0 18px, #171717 18px 23px, #b21d35 23px 41px, #fff 41px 44px, #315e45 44px 48px, #171717 48px 52px); }
+.nav .sio { margin: 0 -16px; padding: 14px 24px; background: #111113; color: #fff; border-left: 4px solid #a6192e; }
+.nav .sio-small { color: #c5c5c8; }
+.student-home .hub-paths { position: relative; }
+.student-home .hub-paths::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: repeating-linear-gradient(90deg, #a6192e 0 22px, #1b1b1b 22px 27px, #a6192e 27px 47px, #fff 47px 50px, #315e45 50px 54px, #1b1b1b 54px 58px); }
 @media (max-width: 820px) {
   .hub-welcome-inner { padding: 20px 22px 28px; }
   .hub-identity { margin-bottom: 24px; font-size: 12px; }
   .hub-welcome::after { right: -20px; bottom: -25px; font-size: 150px; }
   .student-home .hub-paths { grid-template-columns: 1fr; }
   .student-home .hub-path + .hub-path { border-left: 0; border-top: 1px solid var(--line); }
+  .course-planning-note { align-items: flex-start; flex-direction: column; }
 }
