@@ -32,14 +32,18 @@ export function CampusHome() {
 export function Housing() {
   return (
     <Page
-      intro="Your room assignment for each semester."
+      title="Housing"
+      intro="Explore assignments and the next housing step. The assignments below are fictional sample data."
       notes={[
-        { q: 'Requesting a room change', a: <p>Room change requests open the second week of each semester. Talk with your community advisor first, then submit a request through <External href="https://www.cmu.edu/housing/">Housing and Residential Education</External>.</p> },
-        { q: 'Staying over winter break', a: <p>Morewood Gardens stays open over break. Let housing know by Dec 10 if you plan to stay.</p> },
+        { q: 'Requesting a room change', a: <p>Check current eligibility and instructions with <External href="https://www.cmu.edu/housing/resident-services/assignments.html">Housing and Residential Education</External>. Availability and dates can change.</p> },
       ]}
     >
+      <Section title="What do you need to do?">
+        <p>Our separate <External href="https://olivedevs.github.io/housing-redesign/">Housing redesign mockup</External> organizes resident, applicant and off-campus tasks, including maintenance, room selection, waitlists, rates and accommodations.</p>
+        <p className="muted small">This mockup does not read your CMU housing record or submit requests. Use the <External href="https://www.cmu.edu/housing/">official Housing site</External> for current policies and actions.</p>
+      </Section>
       {housing.map(h => (
-        <Section key={h.term} title={h.term}>
+        <Section key={h.term} title={`${h.term} · sample assignment`}>
           <Facts items={[['Building', h.building], ['Room', `${h.room}, ${h.type.toLowerCase()}`], ['Roommate', h.roommate], ['Move in', h.moveIn]]} />
         </Section>
       ))}
@@ -113,3 +117,4 @@ export function Insurance() {
     </Page>
   )
 }
+
