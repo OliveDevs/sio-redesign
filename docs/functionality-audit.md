@@ -1,6 +1,25 @@
 # SIO functionality audit — student tasks
 
-Reviewed December 6, 2026. This inventories all 45 named routes in `src/nav.ts`, plus the homepage and class detail, against the current **mock** implementation. The `old` paths in `nav.ts` trace to SIO, but this is **not** a verified screen-by-screen audit of authenticated production SIO. Statements about the old system below are limited to what its route names and public handoffs establish. Validate actual behavior with Computing Services and students before claiming an old feature is absent. All personal, financial, course, and housing data in the mock is sample data.
+Reviewed December 6, 2026. This inventories all 45 named routes in `src/nav.ts`, plus the homepage and class detail, against the current **mock** implementation. A read-only walkthrough of authenticated SIO navigation and representative pages is documented below. It did not exercise transactions, test every account state, or inspect the separate Housing Portal. All personal, financial, course, and housing data in the mock is sample data.
+
+## Verified against authenticated SIO
+
+The real navigation has five Academic Info links, six Course Schedule links, eleven Finances links, My Info, five Campus Life links and two Resources links. Its footer also carries more than twenty university links. These existing capabilities should remain accessible even when the redesign organizes them around tasks.
+
+| Area | Observed current behavior | Redesign consequence |
+|---|---|---|
+| Home | Large undergraduate/graduate image cards, repeated alerts and shortcuts below them | Put current student tasks first; retain an easy route to the complete directory and alerts |
+| Housing Assignment | Current and future residences/roommates, an unassigned state, and generic room-change guidance | Show the next step for resident, applicant, waitlisted and off-campus states; connect to the separate Housing navigator and official portal |
+| Meal Plan Assignment | Term-specific plans and DineXtra activity, with add-funds action | Keep balances and transactions together, make the refresh time clear |
+| ID Card | Current plans, Plaid Cash activity and add funds, card identifiers, card services and eAccounts | Preserve Plaid Cash and secure ID actions; current mock is incomplete here |
+| Health Insurance | Status/requirement and handoffs to the insurance portal and support | Show status and action together, without duplicating private insurance data |
+| Grades and records | Term grades/QPA, grade report, unofficial record PDF, enrollment and advisor info, verification letters, transcript ordering, diploma details | Keep official documents and status visible; explain which system fulfills each request |
+| Schedule | Term calendar/list and export, course conflict requests, waitlist history; registration, planning and dropped courses are separate links | Integrate planning, section availability and registration impact while retaining every official route |
+| Finances | Ledger, bank account list/default refund and payment accounts, 1098-T selection, aid and payment links | Explain balance and next action without copying banking details into a public prototype |
+| Contacts | Advisor and dean contacts, maps and appointment links, plus support offices | Bring appointments into planning and help flows |
+| My Info, documents, FAQ, feedback | Profile editing, document and FAQ sections, categorized feedback form | Keep account controls and feedback available; verify field-level behavior before replacing them |
+
+No private record values, roommate names, advisor identities, balances, or bank details from the walkthrough are recorded here. Some legacy hash-route content loaded asynchronously, so those screens are inventoried from navigation rather than asserted as fully evaluated.
 
 ## Product rules
 
