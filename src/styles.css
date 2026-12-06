@@ -90,7 +90,13 @@ svg { flex: none; }
 .nav-inner { padding: 22px 16px 18px; display: flex; flex-direction: column; gap: 20px; flex: 1; }
 .cmu { display: flex; align-items: center; gap: 10px; color: var(--ink); padding: 0 8px; }
 .cmu:hover { text-decoration: none; }
-.cmu-mark { width: 22px; height: 22px; background: var(--red); border-radius: 3px; flex: none; }
+.cmu-mark {
+  width: 22px; height: 22px; border-radius: 3px; flex: none;
+  background-color: var(--red);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(0,0,0,.38) 5px 8px, transparent 8px 14px, rgba(255,255,255,.55) 14px 15px, transparent 15px 22px),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(0,0,0,.38) 5px 8px, transparent 8px 14px, rgba(255,255,255,.55) 14px 15px, transparent 15px 22px);
+}
 .cmu-name { font-family: var(--serif); font-weight: 700; font-size: 16px; line-height: 1.1; }
 .sio { padding: 0 8px; }
 .sio-big { font-size: 34px; font-weight: 800; line-height: 1; }
