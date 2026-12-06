@@ -63,7 +63,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     const open = current?.id === s.id
     return (
       <li key={s.id}>
-        <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`}>
+        <NavLink to={s.path} end data-s={s.id} className={`nav-link ${open ? 'is-open' : ''}`}>
           <Icon size={20} />{s.label}
         </NavLink>
         {open && s.pages.length > 1 && (
@@ -84,16 +84,11 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className="shell">
         <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
-          <div className="plaid" aria-hidden />
           <div className="nav-inner">
-            <Link to="/" className="cmu" aria-label="SIO home">
-              <span className="cmu-mark" aria-hidden />
-              <span className="cmu-name">Carnegie Mellon<br />University</span>
+            <Link to="/" className="wordmark" aria-label="SIO home">
+              <span className="sio-big">SIO</span>
+              <span className="sio-small">Student Information Online</span>
             </Link>
-            <div className="sio">
-              <div className="sio-big">SIO</div>
-              <div className="sio-small">Student Information Online</div>
-            </div>
             <ul className="nav-list">
               <li>
                 <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Overview</NavLink>

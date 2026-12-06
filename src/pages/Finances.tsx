@@ -24,7 +24,7 @@ export function Balance() {
         { q: 'What happens if I pay late?', a: <p>A late fee is added and a hold can block registration and transcripts until the balance is paid.</p> },
       ]}
     >
-      <div className="well" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
+      <div className="well balance-block" data-s="finances" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
         <div>
           <div className="muted">Due {date(DUE)}{due > 0 ? `, in ${daysUntil(DUE)} days` : ''}</div>
           <div className="big">{money(due)}</div>
