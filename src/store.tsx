@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { spring2027, spring2027Waitlist } from './data'
+import { spring2027, spring2027Waitlist, type Contact } from './data'
 import { courseFromKey } from './catalog'
 
 // Demo state. Stored in localStorage so changes survive a reload; "Reset demo" clears it.
@@ -11,8 +11,14 @@ type State = {
   aidNonTuition: boolean
   aidKeepCredit: boolean
   pronouns: string
+  preferredName: string
   pronunciation: string
   contactsConfirmed: boolean
+  transcriptOrders: { date: string; to: string; type: string; status: string }[]
+  cardLost: boolean
+  contactsAdded: Contact[]
+  permanentAddr: { line1: string; city: string } | null
+  offCampusAddr: { line1: string; city: string } | null
 }
 
 const initial: State = {
@@ -23,8 +29,14 @@ const initial: State = {
   aidNonTuition: true,
   aidKeepCredit: false,
   pronouns: 'she/her',
+  preferredName: '',              // empty means use the legal first name
   pronunciation: 'dee-AH-nah kah-bah-YEH-roh',
   contactsConfirmed: false,
+  transcriptOrders: [],
+  cardLost: false,
+  contactsAdded: [],
+  permanentAddr: null,
+  offCampusAddr: null,
 }
 
 const KEY = 'sio-redesign-demo'

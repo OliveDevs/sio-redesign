@@ -112,10 +112,10 @@ export function WeekGrid({ courses, dates, today, showTitles = true }: {
   const top = (t: number) => (t - start) * pxPerMin
 
   return (
-    <div className="week" role="table" aria-label="Weekly class schedule">
+    <div className="week" role="group" aria-label="Weekly class schedule">
       <div />
       {DAYS.map((d, i) => (
-        <div key={d} className={`week-day ${today === i ? 'is-today' : ''}`} role="columnheader">
+        <div key={d} className={`week-day ${today === i ? 'is-today' : ''}`}>
           {DAY_LABEL[d]}{dates && <strong>{dates[i]}</strong>}
         </div>
       ))}
@@ -125,7 +125,7 @@ export function WeekGrid({ courses, dates, today, showTitles = true }: {
         ))}
       </div>
       {DAYS.map((d, i) => (
-        <div key={d} className={`week-col ${today === i ? 'is-today' : ''}`} style={{ height }} role="cell">
+        <div key={d} className={`week-col ${today === i ? 'is-today' : ''}`} style={{ height }}>
           {hours.map(h => <div key={h} className="week-line" style={{ top: top(h) }} />)}
           {(() => {
             const items = courses.flatMap((c, ci) => c.meetings.filter(m => m.days.includes(d)).map(m => ({ c, ci, m, s: minutes(m.start), e: minutes(m.end) })))

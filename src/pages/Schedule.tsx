@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { droppedCourses, fall2026, waitlistHistory, type Course } from '../data'
-import { courses as searchCourses, searchCourse } from '../catalog'
+import { courses as searchCourses, searchCourse, toCourse } from '../catalog'
 import { findCourse, useStore } from '../store'
 import { conflicts, date, dayList, time, units } from '../utils'
 import { CourseName, Page, Section, Status, WeekGrid } from '../components/ui'
@@ -44,8 +44,8 @@ export function MySchedule() {
       {courses.length > 0 ? <WeekGrid courses={courses} /> : <p className="muted">You aren't registered for anything in {term} yet. <Link to="/schedule/registration">Go to registration</Link>.</p>}
 
       <Section title="Classes">
-        <div className="table-wrap">
-          <table>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+          <table className="stack">
             <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Instructor</th><th className="num">Units</th></tr></thead>
             <tbody>
               {courses.map(c => (
@@ -65,15 +65,20 @@ export function MySchedule() {
       {term === 'Fall 2026' && (
         <Section title="Final exams">
           <ul className="rows">
-            {fall2026.map(c => (
-              <li key={c.code} className="row">
-                <div className="row-main">
-                  <div className="row-title">{c.title}</div>
-                  <div className="muted small">{c.finalExam ? c.finalExam.room : 'No final exam'}</div>
-                </div>
-                {c.finalExam && <div className="num">{date(c.finalExam.date, { weekday: 'short', month: 'short', day: 'numeric' })}<div className="muted small">{c.finalExam.time}</div></div>}
-              </li>
-            ))}
+            {[...fall2026]
+              .sort((a, b) => (a.finalExam?.date ?? a.finalPaper?.date ?? '9999').localeCompare(b.finalExam?.date ?? b.finalPaper?.date ?? '9999'))
+              .map(c => {
+                const due = c.finalExam ?? c.finalPaper
+                return (
+                  <li key={c.code} className="row">
+                    <div className="row-main">
+                      <div className="row-title">{c.title}</div>
+                      <div className="muted small">{c.finalExam ? c.finalExam.room : c.finalPaper ? 'Final paper, submit on Canvas' : 'No final exam'}</div>
+                    </div>
+                    {due && <div className="num">{date(due.date, { weekday: 'short', month: 'short', day: 'numeric' })}<div className="muted small">{due.time}</div></div>}
+                  </li>
+                )
+              })}
           </ul>
         </Section>
       )}
@@ -131,8 +136,8 @@ export function Plan() {
 
       <Section title="Your plan" aside={<span className="muted">{units(courses)} of {MAX_UNITS} units, about {Math.round(hours)} hours a week</span>}>
         {rows.length === 0 ? <p className="muted">Your plan is empty. Search for a course above or <Link to="/schedule/courses">browse all courses</Link>.</p> : (
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+            <table className="stack plan-table">
               <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Past students say</th><th>Status</th><th className="num">Units</th><th /></tr></thead>
               <tbody>
                 {rows.map(({ key, c, sc }) => (
@@ -165,6 +170,8 @@ export function Registration() {
   const { registered, waitlist, planned, set } = useStore()
   const [confirm, setConfirm] = useState<string | null>(null)
   const [flash, setFlash] = useState('')
+  const [addCode, setAddCode] = useState('')
+  const [addSection, setAddSection] = useState('')
   const rows = registered.map(k => ({ key: k, c: findCourse(k) }))
   const courses = rows.map(r => r.c)
   const total = units(courses)
@@ -172,11 +179,28 @@ export function Registration() {
   const ready = planned.filter(p => !regCodes.includes(keyCode(p)) && !waitlist.some(w => w.code === keyCode(p))).map(k => ({ key: k, c: findCourse(k) }))
 
   const register = (key: string, c: Course) => {
-    if (total + c.units > MAX_UNITS) return setFlash(`${c.code} would put you at ${total + c.units} units. The limit is ${MAX_UNITS}.`)
+    if (total + c.units > MAX_UNITS) { setFlash(`${c.code} would put you at ${total + c.units} units. The limit is ${MAX_UNITS}.`); return false }
     const clash = conflicts([...courses, c]).find(x => x.a.code === c.code || x.b.code === c.code)
-    if (clash) return setFlash(`${c.code} overlaps ${clash.a.code === c.code ? clash.b.code : clash.a.code}. Drop one or pick another section.`)
+    if (clash) { setFlash(`${c.code} overlaps ${clash.a.code === c.code ? clash.b.code : clash.a.code}. Drop one or pick another section.`); return false }
     set({ registered: [...registered, key] })
     setFlash(`Registered for ${c.title}.`)
+    return true
+  }
+
+  // Add any course by number, not only ones already in the plan.
+  const wanted = searchCourses.find(c => c.code.replace('-', '') === addCode.trim().replace('-', ''))
+  const wantedSection = wanted?.sections.find(s => s.id === addSection) ?? wanted?.sections[0]
+  const addByNumber = () => {
+    if (!wanted || !wantedSection) return setFlash(`No spring 2027 course matches “${addCode.trim()}”. Check the number in Find courses.`)
+    if (regCodes.includes(wanted.code)) return setFlash(`You're already registered for ${wanted.code}.`)
+    if (wantedSection.seats >= wantedSection.cap) {
+      if (waitlist.some(w => w.code === wanted.code)) return setFlash(`You're already on the waitlist for ${wanted.code}.`)
+      if (waitlist.length >= 5) return setFlash('You can be on up to five waitlists.')
+      set({ waitlist: [...waitlist, { code: wanted.code, title: wanted.title, units: wanted.units, section: wantedSection.id, position: wantedSection.waitlist + 1, of: wantedSection.waitlist + 1 }] })
+      setAddCode('')
+      return setFlash(`Section ${wantedSection.id} of ${wanted.code} is full, so you're on its waitlist at position ${wantedSection.waitlist + 1}.`)
+    }
+    if (register(`${wanted.code}|${wantedSection.id}`, toCourse(wanted, wantedSection.id))) setAddCode('')
   }
 
   return (
@@ -198,8 +222,28 @@ export function Registration() {
 
       {flash && <p className="flash" role="status" style={{ marginTop: 20 }}>{flash}</p>}
 
+      <Section title="Add a course">
+        <form className="add-course" onSubmit={e => { e.preventDefault(); addByNumber() }}>
+          <div className="field">
+            <label htmlFor="add-code">Course number</label>
+            <input id="add-code" className="input" placeholder="18-447" value={addCode} onChange={e => { setAddCode(e.target.value); setAddSection('') }} />
+          </div>
+          {wanted && wanted.sections.length > 1 && (
+            <div className="field">
+              <label htmlFor="add-section">Section</label>
+              <select id="add-section" className="input" value={wantedSection?.id} onChange={e => setAddSection(e.target.value)}>
+                {wanted.sections.map(s => <option key={s.id} value={s.id}>{s.id}: {s.meetings.map(m => `${dayList(m.days)} ${time(m.start)}`).join(', ')}{s.seats >= s.cap ? ' (full)' : ''}</option>)}
+              </select>
+            </div>
+          )}
+          <button className="button" disabled={!addCode.trim()}>{wantedSection && wantedSection.seats >= wantedSection.cap ? 'Join waitlist' : 'Register'}</button>
+        </form>
+        {wanted && <p className="muted small" style={{ marginTop: 8 }}>{wanted.title}, {wanted.units} units</p>}
+        <p className="muted small" style={{ marginTop: 8 }}>Don't know the number? <Link to="/schedule/courses">Find courses</Link></p>
+      </Section>
+
       <Section title="Registered">
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
           <table>
             <thead><tr><th>Course</th><th>Meets</th><th className="num">Units</th><th /></tr></thead>
             <tbody>
@@ -231,7 +275,12 @@ export function Registration() {
                 <div className="row-main"><CourseName code={w.code} title={w.title} section={w.section} /></div>
                 <div className="num">
                   <Status tone="wait">Position {w.position} of {w.of}</Status>
-                  <div><button className="text-button small" onClick={() => { set({ waitlist: waitlist.filter(x => x.code !== w.code) }); setFlash(`Left the waitlist for ${w.title}.`) }}>Leave waitlist</button></div>
+                  <div>{confirm === 'wl:' + w.code ? (
+                    <span className="nowrap">
+                      <button className="text-button small" onClick={() => { set({ waitlist: waitlist.filter(x => x.code !== w.code) }); setConfirm(null); setFlash(`Left the waitlist for ${w.title}.`) }}>Yes, give up my spot</button>
+                      <button className="text-button small" style={{ color: 'var(--muted)', marginLeft: 12 }} onClick={() => setConfirm(null)}>Stay</button>
+                    </span>
+                  ) : <button className="text-button small" onClick={() => setConfirm('wl:' + w.code)}>Leave waitlist</button>}</div>
                 </div>
               </li>
             ))}
@@ -283,7 +332,7 @@ export function Conflicts() {
 export function WaitlistHistory() {
   return (
     <Page intro="Every waitlist you've joined and how it ended.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Course</th><th>Semester</th><th>Outcome</th></tr></thead>
           <tbody>
@@ -304,7 +353,7 @@ export function WaitlistHistory() {
 export function Dropped() {
   return (
     <Page intro="Courses you registered for and later dropped. Drops before the deadline don't appear on your transcript.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Course</th><th>Semester</th><th>Dropped</th><th className="num">Units</th></tr></thead>
           <tbody>

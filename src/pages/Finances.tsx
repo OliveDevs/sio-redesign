@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { accountActivity, anticipatedAid, bankAccounts, bankActivity, earnings, form1098T, invoices, loans } from '../data'
 import { useStore } from '../store'
-import { amountDue, date, daysUntil, money, shortDate } from '../utils'
+import { amountDue, date, daysUntil, money, shortDate, downloadSample } from '../utils'
 import { External, Facts, Page, Section, Status } from '../components/ui'
 
 const SPRING = 'Spring 2027'
@@ -18,6 +18,7 @@ export function Balance() {
   return (
     <Page
       title="Balance"
+      intro="What you owe for spring 2027, after the aid you've been awarded."
       notes={[
         { q: 'What is pending aid?', a: <p>Aid that's been awarded but not paid into your account yet. It's subtracted from what you owe so you only pay the difference. It usually arrives about ten days before classes start.</p> },
         { q: 'Can I pay in installments?', a: <p>Yes. The monthly payment plan splits each semester into four or five payments. Sign up before the bill is due through <External href="https://www.cmu.edu/sfs/">Student Financial Services</External>.</p> },
@@ -34,7 +35,7 @@ export function Balance() {
       </div>
 
       <Section title={`How ${SPRING} adds up`}>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
           <table>
             <tbody>
               {charges.map(t => <tr key={t.description}><td>{t.description}</td><td className="num">{money(t.amount)}</td></tr>)}
@@ -76,7 +77,7 @@ export function Pay() {
             <label htmlFor="amt">Amount</label>
             <input id="amt" className="input" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
             <span className="hint">{money(due)} is due {shortDate(DUE)}. You can pay part of it now.</span>
-            {!valid && amount !== '' && <span className="small" style={{ color: 'var(--red)' }}>Enter an amount between $0.01 and {money(due)}.</span>}
+            {!valid && amount !== '' && <span className="small" style={{ color: 'var(--red-ink)' }}>Enter an amount between $0.01 and {money(due)}.</span>}
           </div>
           <div className="field">
             <span className="label">From</span>
@@ -114,17 +115,17 @@ export function Pay() {
 export function Invoices() {
   return (
     <Page intro="A new invoice is posted each semester, about a month before it's due.">
-      <div className="table-wrap">
-        <table>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+        <table className="cards">
           <thead><tr><th>Semester</th><th>Posted</th><th>Due</th><th>Status</th><th /></tr></thead>
           <tbody>
             {invoices.map(i => (
               <tr key={i.id}>
                 <td className="course-title">{i.term}</td>
-                <td className="nowrap">{date(i.issued)}</td>
-                <td className="nowrap">{date(i.due)}</td>
-                <td><Status tone={i.status === 'Open' ? 'due' : 'good'}>{i.status}</Status></td>
-                <td className="num"><a href="#" onClick={e => { e.preventDefault(); alert('In the real SIO this opens the invoice PDF.') }}>PDF</a></td>
+                <td className="nowrap" data-label="Posted">{date(i.issued)}</td>
+                <td className="nowrap" data-label="Due">{date(i.due)}</td>
+                <td data-label="Status"><Status tone={i.status === 'Open' ? 'due' : 'good'}>{i.status}</Status></td>
+                <td className="num"><button className="text-button" onClick={() => downloadSample(`${i.term} invoice`, i.issued)}>Download sample<span className="visually-hidden">: {i.term} invoice</span></button></td>
               </tr>
             ))}
           </tbody>
@@ -142,8 +143,8 @@ export function Activity() {
         const rows = accountActivity.filter(t => t.term === term)
         const bal = rows.reduce((a, t) => a + t.amount, 0)
         return (
-          <Section key={term} title={term} aside={<span className="muted">Balance {money(bal)}</span>}>
-            <div className="table-wrap">
+          <Section key={term} title={term} aside={<span className="muted">{bal > 0 ? `Charges ${money(bal)} before pending aid` : `Balance ${money(bal)}`}</span>}>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
               <table>
                 <thead><tr><th>Date</th><th>Description</th><th className="num">Amount</th></tr></thead>
                 <tbody>
@@ -191,7 +192,7 @@ export function BankAccounts() {
 export function BankActivity() {
   return (
     <Page intro="Money that moved between your bank accounts and Carnegie Mellon.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Date</th><th>Description</th><th>Status</th><th className="num">Amount</th></tr></thead>
           <tbody>
@@ -218,15 +219,15 @@ export function Aid() {
       intro="Your 2026–27 award. To accept loans, upload documents or appeal, use My Student Aid."
       actions={<External href="https://fao.andrew.cmu.edu/forms.html">Open My Student Aid</External>}
     >
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
-          <thead><tr><th>Award</th><th className="num">Fall</th><th className="num">Spring</th></tr></thead>
+          <thead><tr><th>Award</th><th className="num">Fall</th><th className="num">Spring</th><th className="num">Year</th></tr></thead>
           <tbody>
             {anticipatedAid.map(a => (
-              <tr key={a.description}><td>{a.description}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount)}</td></tr>
+              <tr key={a.description}><td>{a.description}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount * 2)}</td></tr>
             ))}
           </tbody>
-          <tfoot><tr><td>Total for the year</td><td className="num">{money(total)}</td><td className="num">{money(total)}</td></tr></tfoot>
+          <tfoot><tr><td>Total</td><td className="num">{money(total)}</td><td className="num">{money(total)}</td><td className="num">{money(total * 2)}</td></tr></tfoot>
         </table>
       </div>
       <p className="muted" style={{ marginTop: 20 }}>Fall aid has been paid to your account. Spring aid is pending and already subtracted from your <Link to="/finances">balance</Link>.</p>
@@ -266,7 +267,7 @@ export function Loans() {
         { q: 'Where do I see interest and payments?', a: <p>Your loan servicer, MOHELA, has your interest, payment schedule and balance. You can also see every federal loan on <External href="https://studentaid.gov">StudentAid.gov</External>.</p> },
       ]}
     >
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Year</th><th>Loan</th><th>Servicer</th><th className="num">Amount</th></tr></thead>
           <tbody>
@@ -295,16 +296,16 @@ export function Form1098T() {
         { q: 'Who claims the credit?', a: <p>Whoever claims you as a dependent. Ask a tax professional if you're unsure. Carnegie Mellon can't give tax advice.</p> },
       ]}
     >
-      <div className="table-wrap">
-        <table>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
+        <table className="cards">
           <thead><tr><th>Tax year</th><th className="num">Tuition paid (box 1)</th><th className="num">Scholarships and grants (box 5)</th><th /></tr></thead>
           <tbody>
             {form1098T.map(f => (
               <tr key={f.year}>
                 <td className="course-title">{f.year}<div className="muted small" style={{ fontWeight: 400 }}>Posted {f.available}</div></td>
-                <td className="num">{money(f.box1, false)}</td>
-                <td className="num">{money(f.box5, false)}</td>
-                <td className="num"><a href="#" onClick={e => { e.preventDefault(); alert('In the real SIO this opens the 1098-T PDF.') }}>PDF</a></td>
+                <td className="num" data-label="Tuition paid (box 1)">{money(f.box1, false)}</td>
+                <td className="num" data-label="Scholarships and grants (box 5)">{money(f.box5, false)}</td>
+                <td className="num"><button className="text-button" onClick={() => downloadSample(`${f.year} 1098-T tuition statement`, f.available)}>Download sample<span className="visually-hidden">: {f.year} 1098-T</span></button></td>
               </tr>
             ))}
           </tbody>
@@ -318,7 +319,7 @@ export function Form1098T() {
 export function Earnings() {
   return (
     <Page title="Student job earnings" intro="Pay from on-campus jobs, for your tax return. Your W-2 has the official numbers.">
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
           <thead><tr><th>Year</th><th>Job</th><th className="num">Gross pay</th><th className="num">Tax withheld</th></tr></thead>
           <tbody>

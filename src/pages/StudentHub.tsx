@@ -8,7 +8,7 @@ import { External, Page } from '../components/ui'
 
 export function Support() {
   const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState<SupportTopic | 'All areas'>('Learning & classes')
+  const [topic, setTopic] = useState<SupportTopic | 'All areas'>('All areas')
   const results = useMemo(() => {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
     return supportResources.filter(r => (topic === 'All areas' || r.topic === topic) && terms.every(t => `${r.need} ${r.service} ${r.description} ${r.keywords}`.toLowerCase().includes(t)))
