@@ -302,7 +302,8 @@ export const idCard = { status: 'Active', issued: 'Aug 22, 2024', photoOnFile: t
 
 export const insurance = { status: 'Waived', detail: 'You waived the Student Health Insurance Plan for 2026–27 and showed proof of coverage through a family plan.', decided: 'Aug 2, 2026', deadline: 'Waivers for 2027–28 open in July 2027' }
 
-export const emergencyContacts = [
+export type Contact = { name: string; relation: string; phone: string; email: string; emergency: boolean; proxy: boolean }
+export const emergencyContacts: Contact[] = [
   { name: 'Elena Caballero', relation: 'Mother', phone: '(305) 555-0192', email: 'elena.caballero@example.com', emergency: true, proxy: true },
   { name: 'Marco Caballero', relation: 'Father', phone: '(305) 555-0177', email: 'm.caballero@example.com', emergency: true, proxy: false },
 ]
