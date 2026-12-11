@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { contacts, documents, otherSites, student } from '../data'
+import { contacts, documents, otherSites } from '../data'
 import { date, downloadSample } from '../utils'
 import { External, Notes, Page } from '../components/ui'
 import { resourceCategories, resourceCategory } from '../resources'
@@ -81,25 +81,24 @@ export function Faq() {
 }
 
 export function Feedback() {
-  const [sent, setSent] = useState(false)
+  const [about, setAbout] = useState('Something is broken')
   const [text, setText] = useState('')
+  // This is a concept, so feedback goes to the project's public issue tracker, not to CMU.
+  const issueUrl = `https://github.com/OliveDevs/sio-redesign/issues/new?title=${encodeURIComponent(about)}&body=${encodeURIComponent(text)}`
   return (
-    <Page title="Send feedback" intro="Tell the SIO team what's confusing, broken or missing. A person reads every message.">
-      {sent ? (
-        <p className="flash" role="status">Sent. If you asked a question, a reply will go to {student.email}.</p>
-      ) : (
-        <form className="form" onSubmit={e => { e.preventDefault(); if (text.trim()) setSent(true) }}>
-          <div className="field">
-            <label htmlFor="about">About</label>
-            <select id="about" className="input"><option>Something is broken</option><option>Something is confusing</option><option>An idea</option><option>A question</option></select>
-          </div>
-          <div className="field">
-            <label htmlFor="msg">Message</label>
-            <textarea id="msg" className="input" rows={6} value={text} onChange={e => setText(e.target.value)} />
-          </div>
-          <div><button className="button" disabled={!text.trim()}>Send feedback</button></div>
-        </form>
-      )}
+    <Page title="Send feedback" intro="This redesign is a student concept, so feedback goes to its project page on GitHub rather than to CMU. For help with your real SIO account, contact The HUB.">
+      <form className="form" onSubmit={e => { e.preventDefault(); if (text.trim()) window.open(issueUrl, '_blank', 'noopener') }}>
+        <div className="field">
+          <label htmlFor="about">About</label>
+          <select id="about" className="input" value={about} onChange={e => setAbout(e.target.value)}><option>Something is broken</option><option>Something is confusing</option><option>An idea</option><option>A question</option></select>
+        </div>
+        <div className="field">
+          <label htmlFor="msg">Message</label>
+          <textarea id="msg" className="input" rows={6} value={text} onChange={e => setText(e.target.value)} />
+        </div>
+        <p className="muted small">Your message opens on GitHub, where you can review it before posting. Posts there are public.</p>
+        <div><button className="button" disabled={!text.trim()}>Continue on GitHub</button></div>
+      </form>
     </Page>
   )
 }

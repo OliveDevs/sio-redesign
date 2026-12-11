@@ -230,7 +230,7 @@ export function Graduation() {
         ['Degree', `Bachelor of Science in ${student.major} and ${student.secondMajor}`],
         ['College', student.college],
         ['Expected graduation', student.expectedGraduation],
-        ['Name on diploma', `${student.first} ${student.middle} ${student.last}`],
+        ['Name on diploma', `${student.first} ${student.last}`],
         ['Diploma mailing address', 'Not set yet. You can add one starting in your final semester.'],
         ['Commencement', 'Sunday, May 14, 2028'],
       ]} />

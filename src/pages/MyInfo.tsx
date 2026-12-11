@@ -4,14 +4,37 @@ import { useStore } from '../store'
 import { Facts, Page, Section, Status } from '../components/ui'
 
 export function Personal() {
+  const { preferredName, set } = useStore()
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(preferredName || student.first)
+  const [saved, setSaved] = useState(false)
+  const shown = preferredName || student.first
   return (
     <Page
       title="Personal information"
-      intro="To change your legal name, bring a court order or updated government ID to The HUB. Your preferred name can be changed any time."
+      intro="Your preferred name shows on class rosters, your ID card and across SIO. To change your legal name, bring a court order or updated government ID to The HUB."
     >
+      {editing ? (
+        <form className="form" style={{ marginBottom: 24 }} onSubmit={e => {
+          e.preventDefault()
+          const v = draft.trim()
+          set({ preferredName: v === student.first ? '' : v })
+          setEditing(false); setSaved(true)
+        }}>
+          <div className="field">
+            <label htmlFor="pref">Preferred first name</label>
+            <input id="pref" className="input" value={draft} onChange={e => setDraft(e.target.value)} />
+            <span className="hint">Leave it as your legal first name to use that everywhere.</span>
+          </div>
+          <div className="nowrap"><button className="button" disabled={!draft.trim()}>Save</button> <button type="button" className="text-button" style={{ marginLeft: 12 }} onClick={() => { setEditing(false); setDraft(shown) }}>Cancel</button></div>
+        </form>
+      ) : (
+        <p style={{ marginBottom: 24 }}><button className="button button-quiet" onClick={() => { setEditing(true); setSaved(false) }}>Edit preferred name</button></p>
+      )}
+      {saved && <p className="flash" role="status">Saved. Class rosters update overnight.</p>}
       <Facts items={[
-        ['Legal name', `${student.first} ${student.middle} ${student.last}`],
-        ['Preferred name', `${student.preferred} ${student.last}`],
+        ['Legal name', `${student.first} ${student.last}`],
+        ['Preferred name', `${shown} ${student.last}`],
         ['Andrew ID', student.andrewId],
         ['Email', student.email],
         ['Mobile phone', student.phone],

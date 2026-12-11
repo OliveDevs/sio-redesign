@@ -18,6 +18,7 @@ export function Balance() {
   return (
     <Page
       title="Balance"
+      intro="What you owe for spring 2027, after the aid you've been awarded."
       notes={[
         { q: 'What is pending aid?', a: <p>Aid that's been awarded but not paid into your account yet. It's subtracted from what you owe so you only pay the difference. It usually arrives about ten days before classes start.</p> },
         { q: 'Can I pay in installments?', a: <p>Yes. The monthly payment plan splits each semester into four or five payments. Sign up before the bill is due through <External href="https://www.cmu.edu/sfs/">Student Financial Services</External>.</p> },
@@ -220,13 +221,13 @@ export function Aid() {
     >
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
         <table>
-          <thead><tr><th>Award</th><th className="num">Fall</th><th className="num">Spring</th></tr></thead>
+          <thead><tr><th>Award</th><th className="num">Fall</th><th className="num">Spring</th><th className="num">Year</th></tr></thead>
           <tbody>
             {anticipatedAid.map(a => (
-              <tr key={a.description}><td>{a.description}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount)}</td></tr>
+              <tr key={a.description}><td>{a.description}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount)}</td><td className="num">{money(a.amount * 2)}</td></tr>
             ))}
           </tbody>
-          <tfoot><tr><td>Total for the year</td><td className="num">{money(total)}</td><td className="num">{money(total)}</td></tr></tfoot>
+          <tfoot><tr><td>Total</td><td className="num">{money(total)}</td><td className="num">{money(total)}</td><td className="num">{money(total * 2)}</td></tr></tfoot>
         </table>
       </div>
       <p className="muted" style={{ marginTop: 20 }}>Fall aid has been paid to your account. Spring aid is pending and already subtracted from your <Link to="/finances">balance</Link>.</p>

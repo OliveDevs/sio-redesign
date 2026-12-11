@@ -6,7 +6,6 @@ export const student = {
   first: 'Diana',
   preferred: 'Diana',
   last: 'Caballero',
-  middle: 'Lynette',
   andrewId: 'dcaballero',
   email: 'dcaballero@andrew.cmu.edu',
   studentId: '••••• 4821',

@@ -11,6 +11,7 @@ type State = {
   aidNonTuition: boolean
   aidKeepCredit: boolean
   pronouns: string
+  preferredName: string
   pronunciation: string
   contactsConfirmed: boolean
   transcriptOrders: { date: string; to: string; type: string; status: string }[]
@@ -28,6 +29,7 @@ const initial: State = {
   aidNonTuition: true,
   aidKeepCredit: false,
   pronouns: 'she/her',
+  preferredName: '',              // empty means use the legal first name
   pronunciation: 'dee-AH-nah kah-bah-YEH-roh',
   contactsConfirmed: false,
   transcriptOrders: [],
