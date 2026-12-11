@@ -13,7 +13,7 @@ export default function Home() {
   const todayClasses = fall2026.flatMap(c => c.meetings.filter(m => day && m.days.includes(day)).map(m => ({ course: c, meeting: m }))).sort((a, b) => minutes(a.meeting.start) - minutes(b.meeting.start))
   const springDue = amountDue('Spring 2027') - paid
   const tasks = [
-    springDue > 0 && { title: `Spring bill: ${money(springDue)}`, detail: `Due ${shortDate('2027-01-04')}. See what it covers or pay.`, to: '/finances' },
+    springDue > 0 && { title: `Spring bill: ${money(springDue, false)}`, detail: `Due ${shortDate('2027-01-04')}. See what it covers or pay.`, to: '/finances' },
     !contactsConfirmed && { title: 'Confirm your emergency contacts', detail: 'Takes a minute. CMU asks once a year.', to: '/me/family' },
   ].filter(Boolean) as { title: string; detail: string; to: string }[]
 

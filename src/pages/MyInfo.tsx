@@ -31,7 +31,7 @@ export function Personal() {
       ) : (
         <p style={{ marginBottom: 24 }}><button className="button button-quiet" onClick={() => { setEditing(true); setSaved(false) }}>Edit preferred name</button></p>
       )}
-      {saved && <p className="flash" role="status">Saved. Class rosters update overnight.</p>}
+      {saved && <p className="flash" role="status" style={{ marginBottom: 16 }}>Saved. Class rosters update overnight.</p>}
       <Facts items={[
         ['Legal name', `${student.first} ${student.last}`],
         ['Preferred name', `${shown} ${student.last}`],
