@@ -45,7 +45,7 @@ export function MySchedule() {
 
       <Section title="Classes">
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
-          <table className="stack">
+          <table className="stack-sm">
             <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Instructor</th><th className="num">Units</th></tr></thead>
             <tbody>
               {courses.map(c => (
@@ -137,7 +137,7 @@ export function Plan() {
       <Section title="Your plan" aside={<span className="muted">{units(courses)} of {MAX_UNITS} units, about {Math.round(hours)} hours a week</span>}>
         {rows.length === 0 ? <p className="muted">Your plan is empty. Search for a course above or <Link to="/schedule/courses">browse all courses</Link>.</p> : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
-            <table className="stack plan-table">
+            <table className="stack-sm plan-table">
               <thead><tr><th>Course</th><th>Meets</th><th className="hide-sm">Past students say</th><th>Status</th><th className="num">Units</th><th /></tr></thead>
               <tbody>
                 {rows.map(({ key, c, sc }) => (
