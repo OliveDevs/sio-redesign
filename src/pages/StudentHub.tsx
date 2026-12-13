@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CalendarPlus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarPlus } from 'lucide-react'
 import { dayNames, fall2026 } from '../data'
 import { essentialsFor, supportResources, supportTopics, type SupportTopic } from '../studentHub'
 import { dayList, downloadIcs, minutes, time } from '../utils'
@@ -22,7 +22,7 @@ export function Support() {
     <div className="support-results">{results.map(r => <article className="support-result" key={r.id}>
       <h2>{r.need}</h2><p>{r.description}</p>
       <p className="muted small"><strong>{r.service}</strong><br />{r.access}</p>
-      {r.to ? <Link to={r.to} className="link-arrow">{r.action}</Link> : <External href={r.href!}>{r.action}</External>}
+      {r.to ? <Link to={r.to} className="link-arrow">{r.action}<ArrowRight size={16} /></Link> : <External href={r.href!}>{r.action} <ArrowUpRight size={16} /></External>}
     </article>)}</div>
     {results.length === 0 && <div className="hub-empty"><p>No resources match your search.</p><button className="text-button" onClick={() => { setQuery(''); setTopic('All areas') }}>Clear search</button></div>}
     <div className="support-next"><h2>Other resources</h2><p>CMU's student support guide lists offices and services by topic.</p><External href="https://www.cmu.edu/student-success/other-resources/need-advice/where-to-go-for-help.html">Student support guide</External><Link to="/help/links">Resource directory</Link></div>
@@ -33,7 +33,7 @@ export function Support() {
 export function MyClasses() {
   return <Page title="My classes" bare actions={<Link to="/schedule" className="button button-quiet">View schedule</Link>}>
     <p className="muted small">Fall 2026. Course and staff information is sample data.</p>
-    <div className="my-class-list">{fall2026.map(c => <Link className="my-class" to={`/classes/${c.code}`} key={c.code}><span><span className="course-code">{c.code}, {c.units} units</span><strong>{c.title}</strong><small>{c.instructor}</small></span><span className="class-open">Open class</span></Link>)}</div>
+    <div className="my-class-list">{fall2026.map(c => <Link className="my-class" to={`/classes/${c.code}`} key={c.code}><BookOpen size={23} /><span><span className="course-code">{c.code}, {c.units} units</span><strong>{c.title}</strong><small>{c.instructor}</small></span><span className="class-open">Open class <ArrowRight size={18} /></span></Link>)}</div>
     <div className="support-next"><h2>Academic support</h2><p>Tutoring, coaching and study skills support.</p><Link to="/help/support">Support and benefits</Link></div>
   </Page>
 }

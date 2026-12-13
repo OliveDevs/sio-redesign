@@ -1,11 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Moon, Search, Sun, X } from 'lucide-react'
+import {
+  BarChart3, Building2, CalendarDays, CircleHelp, FileText, House, Landmark, Menu, Moon, Search, Sun, UserRound, X, type LucideIcon,
+} from 'lucide-react'
 import { allPages, sectionFor, sections } from '../nav'
 import { otherSites, student } from '../data'
 import { useStore } from '../store'
 
 type Theme = 'light' | 'dark'
+
+const icons: Record<string, LucideIcon> = {
+  schedule: CalendarDays,
+  academics: BarChart3,
+  finances: Landmark,
+  documents: FileText,
+  campus: Building2,
+  me: UserRound,
+  help: CircleHelp,
+}
 
 export const initials = `${student.first[0]}${student.last[0]}`
 
@@ -43,14 +55,16 @@ export default function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
   const main = sections
 
   const navItem = (s: typeof sections[number]) => {
+    const Icon = icons[s.id]
     const open = current?.id === s.id
     return (
       <li key={s.id}>
         <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`}>
-          {s.label}
+          <Icon size={20} />{s.label}
         </NavLink>
         {open && s.pages.length > 1 && (
           <ul className="nav-sub">
@@ -67,31 +81,21 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="skip" href="#content">Skip to content</a>
-      <header className="cmu-bar">
-        <a href="https://www.cmu.edu/" className="cmu-wordmark" target="_blank" rel="noreferrer">Carnegie Mellon University<span className="visually-hidden"> (opens in a new tab)</span></a>
-        <div className="cmu-tools">
-          <button className="search" onClick={() => setSearchOpen(true)} aria-label="Search SIO">
-            <Search size={18} />
-            <span>Search SIO</span>
-          </button>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
-            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-            <span className="theme-label">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-          </button>
-          <Link to="/me" className="bar-me" aria-label="My information"><span className="avatar avatar-sm">{initials}</span></Link>
-          <button className="menu-button" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(o => !o)}>
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </header>
       <div className="shell">
         <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
           <div className="nav-inner">
-            <Link to="/" className="site-title">Student<br />Information Online</Link>
+            <Link to="/" className="cmu" aria-label="SIO home">
+              <span className="cmu-mark" aria-hidden />
+              <span className="cmu-name">Carnegie Mellon<br />University</span>
+            </Link>
+            <div className="sio">
+              <div className="sio-big">SIO</div>
+              <div className="sio-small">Student Information Online</div>
+            </div>
             <ul className="nav-list">
               <li>
-                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}>Home</NavLink>
+                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Home</NavLink>
               </li>
               {main.map(navItem)}
             </ul>
@@ -103,13 +107,31 @@ export default function Shell({ children }: { children: ReactNode }) {
                   <span className="me-role">Undergraduate, {student.classYear.toLowerCase()}</span>
                 </span>
               </Link>
-              <button className="text-button small" style={{ padding: 0 }} onClick={reset}>Reset demo</button>
+              <button className="text-button small" style={{ padding: '0 12px' }} onClick={reset}>Reset demo</button>
             </div>
           </div>
         </nav>
         </div>
 
         <div className="main">
+          <header className="topbar">
+            <Link to="/" className="topbar-brand"><span className="cmu-mark" aria-hidden />SIO</Link>
+            <div className="topbar-right">
+              <button className="search" onClick={() => setSearchOpen(true)} aria-label="Search SIO">
+                <Search size={18} />
+                <span>Search SIO</span>
+                <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+              </button>
+              <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+                {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                <span className="theme-label">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+              </button>
+              <Link to="/me" className="avatar avatar-sm" aria-label="My information" style={{ color: '#fff', textDecoration: 'none' }}>{initials}</Link>
+              <button className="menu-button" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(o => !o)}>
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </header>
           <main id="content" className="content">{children}</main>
           <footer className="site-foot">
             <div className="footer-links"><Link to="/help/links">All resources</Link><Link to="/help/contacts">Help & contacts</Link><Link to="/help/feedback">Feedback</Link><a href="https://www.cmu.edu/hub/privacy/index.html" target="_blank" rel="noreferrer">Privacy & FERPA</a><a href="https://www.cmu.edu/legal/" target="_blank" rel="noreferrer">Legal information</a></div>

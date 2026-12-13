@@ -40,7 +40,7 @@ SIO links out to a lot of other CMU sites, so I clicked through each one and sor
 - **A light/dark toggle in the top bar**, plus a mobile layout, keyboard focus and print styles.
 - **The week view catches clashes.** Classes that overlap sit side by side, outlined in red.
 
-The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Steel Gray, with Scots Rose for red in dark mode. Type is Open Sans, with Source Serif 4 only for the Carnegie Mellon wordmark in the red bar. Both are the university's brand typefaces. The layout follows cmu.edu: square corners, flat gray panels, no shadows or tags.
+The colors are Carnegie Mellon's brand palette: Carnegie Red, Iron Gray and Steel Gray, with Scots Rose for red in dark mode. Type is Open Sans, with Source Serif 4 for the Carnegie Mellon wordmark and the home page headings. Both are the university's brand typefaces.
 
 | Dark mode | Schedule | Mobile |
 | --- | --- | --- |

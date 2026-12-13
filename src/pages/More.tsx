@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, Search } from 'lucide-react'
+import { ArrowUpRight, CalendarPlus, Search } from 'lucide-react'
 import { gradeHistory, keyDates, REQUIRED_UNITS, transferCredit, type KeyDate } from '../data'
 import { daysUntil, downloadIcs, parseDate, unitsEarned, units } from '../utils'
 import { External, Page, Section, Status } from '../components/ui'
@@ -139,7 +139,7 @@ export function Progress() {
     <Page
       title="Degree progress"
       intro="Summary of your ECE and BME double major requirements. The full audit is in Stellic."
-      actions={<a className="button button-quiet" href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<span className="visually-hidden"> (opens in a new tab)</span></a>}
+      actions={<a className="button button-quiet" href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<ArrowUpRight size={16} /><span className="visually-hidden"> (opens in a new tab)</span></a>}
       notes={[
         { q: 'Errors in your audit', a: <p>Transfer credit, substitutions and double-counted courses can take a few weeks to appear. Ask your advisor to review your audit.</p> },
         { q: 'Future semesters', a: <p>Use <Link to="/schedule/courses">Find courses</Link> to see course offerings and add courses to your plan.</p> },

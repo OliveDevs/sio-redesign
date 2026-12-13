@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, Search, Star } from 'lucide-react'
+import { ArrowUpRight, Clock, Search, Star } from 'lucide-react'
 import { courses, departments, seatState, toCourse, type SearchCourse } from '../catalog'
 import type { Day } from '../data'
 import { findCourse, useStore } from '../store'
@@ -108,7 +108,7 @@ export default function Courses() {
       </div>
 
       <p className="muted" aria-live="polite">{results.length} {results.length === 1 ? 'course' : 'courses'}</p>
-      <div className="course-planning-note"><div><strong>Degree requirements</strong><p>Check remaining requirements in Stellic before planning. Register for courses in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<span className="visually-hidden"> (opens in a new tab)</span></a></div>
+      <div className="course-planning-note"><div><strong>Degree requirements</strong><p>Check remaining requirements in Stellic before planning. Register for courses in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic <ArrowUpRight size={16} /><span className="visually-hidden"> (opens in a new tab)</span></a></div>
 
       {results.length === 0 && (
         <div className="card"><p>No courses match these filters. <button className="text-button" onClick={clear}>Clear filters</button></p></div>
