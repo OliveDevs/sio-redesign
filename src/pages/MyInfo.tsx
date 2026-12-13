@@ -12,7 +12,7 @@ export function Personal() {
   return (
     <Page
       title="Personal information"
-      intro="Your preferred name shows on class rosters, your ID card and across SIO. To change your legal name, bring a court order or updated government ID to The HUB."
+      intro="Your preferred name appears on class rosters, your ID card and in SIO. To change your legal name, bring a court order or updated government ID to The HUB."
     >
       {editing ? (
         <form className="form" style={{ marginBottom: 24 }} onSubmit={e => {
@@ -24,7 +24,7 @@ export function Personal() {
           <div className="field">
             <label htmlFor="pref">Preferred first name</label>
             <input id="pref" className="input" value={draft} onChange={e => setDraft(e.target.value)} />
-            <span className="hint">Leave it as your legal first name to use that everywhere.</span>
+            <span className="hint">To use your legal first name, leave this unchanged.</span>
           </div>
           <div className="nowrap"><button className="button" disabled={!draft.trim()}>Save</button> <button type="button" className="text-button" style={{ marginLeft: 12 }} onClick={() => { setEditing(false); setDraft(shown) }}>Cancel</button></div>
         </form>
@@ -55,16 +55,16 @@ export function Pronunciation() {
   const [saved, setSaved] = useState(false)
   const [note, setNote] = useState(false)
   return (
-    <Page intro="Instructors see these on class rosters, so they can say your name right from day one.">
+    <Page intro="Instructors see your name pronunciation and pronouns on class rosters.">
       <form className="form" onSubmit={e => { e.preventDefault(); set({ pronouns: p, pronunciation: say }); setSaved(true) }}>
         <div className="field">
           <label htmlFor="say">How to say your name</label>
           <input id="say" className="input" value={say} onChange={e => { setSay(e.target.value); setSaved(false) }} />
-          <span className="hint">Spell it the way it sounds, like dee-AH-nah kah-bah-YEH-roh</span>
+          <span className="hint">Spell it phonetically, for example dee-AH-nah kah-bah-YEH-roh</span>
         </div>
         <div className="field">
           <span className="label">Recording</span>
-          <div><button type="button" className="button button-quiet" onClick={() => setNote(true)}>Record your name</button>{note && <p className="muted small" role="status" style={{ marginTop: 8 }}>Recording is off in this demo. In the real SIO you'd hold a button and say your name.</p>}</div>
+          <div><button type="button" className="button button-quiet" onClick={() => setNote(true)}>Record your name</button>{note && <p className="muted small" role="status" style={{ marginTop: 8 }}>Recording is disabled in this demo.</p>}</div>
         </div>
         <div className="field">
           <label htmlFor="pro">Pronouns</label>
@@ -82,7 +82,7 @@ export function Pronunciation() {
 export function Identity() {
   const [saved, setSaved] = useState(false)
   return (
-    <Page intro="Optional. Used only for federal reporting and to support student programs. It never appears on your transcript.">
+    <Page intro="Optional. This information is used only for federal reporting and student programs. It does not appear on your transcript.">
       <form className="form" onSubmit={e => { e.preventDefault(); setSaved(true) }}>
         <div className="field">
           <label htmlFor="g">Gender identity</label>
@@ -90,13 +90,13 @@ export function Identity() {
         </div>
         <div className="field">
           <span className="label">Race and ethnicity</span>
-          <span className="hint">Choose any that apply</span>
+          <span className="hint">Select all that apply</span>
           {['American Indian or Alaska Native', 'Asian', 'Black or African American', 'Hispanic or Latino', 'Middle Eastern or North African', 'Native Hawaiian or Pacific Islander', 'White', 'Prefer not to answer'].map(x => (
             <label key={x} className="choice"><input type="checkbox" defaultChecked={x === 'Prefer not to answer'} /> {x}</label>
           ))}
         </div>
         <div className="field">
-          <label htmlFor="first">First in your family to go to college?</label>
+          <label htmlFor="first">First-generation college student</label>
           <select id="first" className="input" defaultValue="Prefer not to answer"><option>Yes</option><option>No</option><option>Prefer not to answer</option></select>
         </div>
         <div><button className="button">Save</button></div>
@@ -127,7 +127,7 @@ export function Family() {
   return (
     <Page
       title="Family and emergency contacts"
-      intro="Who we call in an emergency, and who can talk to The HUB about your account. Confirm these once a year."
+      intro="Confirm your contacts once each academic year."
       actions={<>
         {!adding && <button className="button button-quiet" onClick={() => setAdding(true)}>Add a contact</button>}
         {!contactsConfirmed && <button className="button" onClick={() => set({ contactsConfirmed: true })}>Confirm contacts</button>}
@@ -137,11 +137,11 @@ export function Family() {
         <Section title="New contact">
           <form className="form" onSubmit={submit}>
             {field('c-name', 'Name', 'name')}
-            {field('c-rel', 'Relationship', 'relation', 'Like mother, roommate or guardian')}
+            {field('c-rel', 'Relationship', 'relation', 'For example, mother, roommate or guardian')}
             {field('c-phone', 'Phone', 'phone')}
             {field('c-email', 'Email', 'email')}
-            <label className="choice"><input type="checkbox" checked={f.emergency} onChange={e => setF({ ...f, emergency: e.target.checked })} /> Call in an emergency</label>
-            <label className="choice"><input type="checkbox" checked={f.proxy} onChange={e => setF({ ...f, proxy: e.target.checked })} /> Can talk to The HUB about my bill</label>
+            <label className="choice"><input type="checkbox" checked={f.emergency} onChange={e => setF({ ...f, emergency: e.target.checked })} /> Emergency contact</label>
+            <label className="choice"><input type="checkbox" checked={f.proxy} onChange={e => setF({ ...f, proxy: e.target.checked })} /> Can discuss billing with The HUB</label>
             <div style={{ display: 'flex', gap: 12 }}>
               <button className="button">Save contact</button>
               <button type="button" className="button button-quiet" onClick={() => setAdding(false)}>Cancel</button>
@@ -151,7 +151,7 @@ export function Family() {
       )}
       {contactsConfirmed
         ? <p className="flash" role="status" style={{ marginBottom: 16 }}>Confirmed for 2026–27.</p>
-        : <p className="muted" style={{ marginBottom: 16 }}>Not confirmed for 2026–27 yet. Check that the phone numbers below still work.</p>}
+        : <p className="muted" style={{ marginBottom: 16 }}>Not confirmed for 2026–27. Verify the phone numbers below.</p>}
       <ul className="rows">
         {all.map(c => (
           <li key={c.name} className="row">
@@ -166,7 +166,7 @@ export function Family() {
           </li>
         ))}
       </ul>
-      <p className="muted" style={{ marginTop: 24, maxWidth: '62ch' }}>A contact who can discuss billing still can't see your grades. Grades stay private under FERPA unless you give separate written permission.</p>
+      <p className="muted" style={{ marginTop: 24, maxWidth: '62ch' }}>Billing contacts cannot see your grades. Under FERPA, grades are released only with your separate written consent.</p>
     </Page>
   )
 }
@@ -199,17 +199,17 @@ export function Addresses() {
   )
   const perm = permanentAddr ?? { line1: a.permanent.line1, city: a.permanent.city }
   return (
-    <Page title="Addresses" intro="Your campus room, mailbox and home address all in one place.">
+    <Page title="Addresses">
       <Section title="On campus">
         <Facts items={[['Room', <>{a.campus.line1}<br />{a.campus.line2}<br />{a.campus.city}</>], ['Mail and packages', a.campus.mail]]} />
       </Section>
       <Section title="Off campus" aside={edit !== 'off' && <button className="text-button" onClick={() => open('off')}>{offCampusAddr ? 'Edit' : 'Add'}<span className="visually-hidden"> off-campus address</span></button>}>
         {edit === 'off' ? form : offCampusAddr
           ? <Facts items={[['Address', <>{offCampusAddr.line1}<br />{offCampusAddr.city}</>]]} />
-          : <p className="muted">You live on campus, so there's nothing here. Add an address if you move off campus.</p>}
+          : <p className="muted">No off-campus address on file.</p>}
       </Section>
       <Section title="Permanent" aside={edit !== 'perm' && <button className="text-button" onClick={() => open('perm')}>Edit<span className="visually-hidden"> permanent address</span></button>}>
-        {edit === 'perm' ? form : <Facts items={[['Home', <>{perm.line1}<br />{perm.city}</>], ['Used for', 'Tax forms and anything mailed over breaks']]} />}
+        {edit === 'perm' ? form : <Facts items={[['Home', <>{perm.line1}<br />{perm.city}</>], ['Used for', 'Tax forms and mail during breaks']]} />}
       </Section>
     </Page>
   )
@@ -218,7 +218,7 @@ export function Addresses() {
 export function Ids() {
   const [show, setShow] = useState(false)
   return (
-    <Page title="Student ID and card number" intro="Your student ID number goes on forms. Your card ID is printed on your ID card and used to set up mobile ID.">
+    <Page title="Student ID and card number" intro="Use your student ID number on forms. The card ID is printed on your ID card and is used to set up mobile ID.">
       <Facts items={[
         ['Student ID', show ? '0000 4821' : student.studentId],
         ['Card ID', show ? '0004 7730' : student.cardId],

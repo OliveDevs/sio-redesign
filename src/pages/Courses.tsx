@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Clock, Search, Star } from 'lucide-react'
+import { Clock, Search, Star } from 'lucide-react'
 import { courses, departments, seatState, toCourse, type SearchCourse } from '../catalog'
 import type { Day } from '../data'
 import { findCourse, useStore } from '../store'
@@ -66,7 +66,6 @@ export default function Courses() {
   return (
     <Page
       title="Find courses"
-      intro="Every spring 2027 course, with open seats and what past students said about the workload."
       actions={<Link to="/schedule/plan" className="button button-quiet">Your plan ({planned.length})</Link>}
       bare
     >
@@ -93,26 +92,26 @@ export default function Courses() {
           </select>
           <select className="input" aria-label="Sort" value={sort} onChange={e => setSort(e.target.value as Sort)}>
             <option value="number">Sort by course number</option>
-            <option value="rating">Highest rated first</option>
-            <option value="hours">Lightest workload first</option>
+            <option value="rating">Sort by rating</option>
+            <option value="hours">Sort by hours per week</option>
           </select>
         </div>
         <div className="filters-row">
-          <div className="day-toggle" role="group" aria-label="Days to keep free">
-            <span className="muted small">Keep free</span>
+          <div className="day-toggle" role="group" aria-label="Days to exclude">
+            <span className="muted small">Exclude days</span>
             {DAY_KEYS.map(d => <button key={d} aria-pressed={days.includes(d)} onClick={() => toggleDay(d)}>{DAY_SHORT[d]}</button>)}
           </div>
           <label className="choice"><input type="checkbox" checked={openOnly} onChange={e => setOpenOnly(e.target.checked)} />Has open seats</label>
-          <label className="choice"><input type="checkbox" checked={fits} onChange={e => setFits(e.target.checked)} />Fits my spring schedule</label>
+          <label className="choice"><input type="checkbox" checked={fits} onChange={e => setFits(e.target.checked)} />No conflict with my spring schedule</label>
           {filtered && <button className="text-button" onClick={clear}>Clear filters</button>}
         </div>
       </div>
 
       <p className="muted" aria-live="polite">{results.length} {results.length === 1 ? 'course' : 'courses'}</p>
-      <div className="course-planning-note"><div><strong>Choosing what to take next?</strong><p>Check your remaining degree requirements and future terms in Stellic, then compare sections and build a schedule here. Registration happens in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic <ArrowUpRight size={16} /></a></div>
+      <div className="course-planning-note"><div><strong>Degree requirements</strong><p>Check remaining requirements in Stellic before planning. Register for courses in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<span className="visually-hidden"> (opens in a new tab)</span></a></div>
 
       {results.length === 0 && (
-        <div className="card"><p>Nothing matches these filters. Try keeping fewer days free or <button className="text-button" onClick={clear}>clear them all</button>.</p></div>
+        <div className="card"><p>No courses match these filters. <button className="text-button" onClick={clear}>Clear filters</button></p></div>
       )}
 
       {results.slice(0, limit).map(c => (
@@ -123,7 +122,7 @@ export default function Courses() {
               <div className="muted small">{c.code}, {departments[c.dept]}, {c.units} units</div>
             </div>
             <div className="fce" title="Averages from past Faculty Course Evaluations">
-              <span><Clock size={16} />{c.hours} hrs a week</span>
+              <span><Clock size={16} />{c.hours} hrs per week</span>
               <span><Star size={16} />{c.rating.toFixed(1)} of 5</span>
             </div>
           </div>
@@ -159,7 +158,7 @@ export default function Courses() {
       ))}
       {results.length > limit && (
         <button className="button button-quiet" style={{ alignSelf: 'center', background: 'var(--card)' }} onClick={() => setLimit(l => l + 10)}>
-          Show more ({results.length - limit} left)
+          Show more ({results.length - limit} remaining)
         </button>
       )}
     </Page>

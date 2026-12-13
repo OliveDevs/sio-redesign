@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, CalendarPlus, Search } from 'lucide-react'
+import { CalendarPlus, Search } from 'lucide-react'
 import { gradeHistory, keyDates, REQUIRED_UNITS, transferCredit, type KeyDate } from '../data'
 import { daysUntil, downloadIcs, parseDate, unitsEarned, units } from '../utils'
 import { External, Page, Section, Status } from '../components/ui'
@@ -25,17 +25,17 @@ export function Dates() {
   return (
     <Page
       title="Important dates"
-      intro="Deadlines and breaks for this year. By default you only see the ones that apply to you."
+      intro="Mine shows the dates that apply to you. Everything shows the full academic calendar."
       actions={<>
         <div className="segmented" role="group" aria-label="Which dates">
           <button aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>Mine</button>
           <button aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everything</button>
         </div>
-        <button className="button" onClick={() => downloadIcs('important-dates.ics', list.map(d => ({ title: d.label, date: d.date, end: d.end, note: d.note })))}><CalendarPlus size={18} />Add to my calendar</button>
+        <button className="button" onClick={() => downloadIcs('important-dates.ics', list.map(d => ({ title: d.label, date: d.date, end: d.end, note: d.note })))}><CalendarPlus size={18} />Add to calendar</button>
       </>}
       notes={[
-        { q: 'Where these dates come from', a: <p>The University Registrar's academic calendar. Your college or program can add its own deadlines, so check with your advisor too.</p> },
-        { q: 'Keep your calendar in sync', a: <p>"Add to my calendar" downloads the dates once. To get updates automatically, subscribe to the <External href="https://www.cmu.edu/hub/calendar/index.html">official calendar feed</External>.</p> },
+        { q: 'Source', a: <p>Dates are from the University Registrar's academic calendar. Your college or program may have additional deadlines. Check with your advisor.</p> },
+        { q: 'Calendar updates', a: <p>"Add to calendar" downloads the dates once. For updates, subscribe to the <External href="https://www.cmu.edu/hub/calendar/index.html">official calendar feed</External>.</p> },
       ]}
     >
       {months.map(mo => (
@@ -54,7 +54,7 @@ export function Dates() {
                       <span className="muted small">{kindLabel[d.kind]}{d.note ? `. ${d.note}` : ''}</span>
                     </span>
                   </div>
-                  <span className="muted small nowrap">{past ? 'Done' : left <= 0 ? 'Now' : `In ${left} days`}</span>
+                  <span className="muted small nowrap">{past ? 'Past' : left <= 0 ? 'Now' : `In ${left} days`}</span>
                 </li>
               )
             })}
@@ -115,7 +115,7 @@ const groups: Group[] = [
     { code: '42-203', title: 'Biomedical Engineering Laboratory', units: 9, status: 'todo' },
     { code: '42-302', title: 'Biomedical Engineering Systems Modeling and Analysis', units: 9, status: 'todo' },
     { code: '42-401', title: 'Foundation of BME Design', units: 6, status: 'todo' },
-    { title: 'BME elective', units: 9, status: 'todo', note: 'Like 42-630 or 42-444' },
+    { title: 'BME elective', units: 9, status: 'todo', note: 'For example, 42-630 or 42-444' },
   ] },
   { name: 'General education', reqs: [
     { code: '76-101', title: 'Interpretation and Argument', units: 9, status: statusFor('76-101') },
@@ -138,11 +138,11 @@ export function Progress() {
   return (
     <Page
       title="Degree progress"
-      intro="Where you stand on the ECE and BME double major. This is a summary. Stellic has the full audit."
-      actions={<a className="button button-quiet" href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<ArrowUpRight size={16} /></a>}
+      intro="Summary of your ECE and BME double major requirements. The full audit is in Stellic."
+      actions={<a className="button button-quiet" href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic<span className="visually-hidden"> (opens in a new tab)</span></a>}
       notes={[
-        { q: 'Something looks wrong', a: <p>Transfer credit, substitutions and double-counted courses sometimes take a few weeks to show up. Ask your advisor to check your audit.</p> },
-        { q: 'Planning further ahead', a: <p>Use <Link to="/schedule/courses">Find courses</Link> to see what's offered, then add it to your plan.</p> },
+        { q: 'Errors in your audit', a: <p>Transfer credit, substitutions and double-counted courses can take a few weeks to appear. Ask your advisor to review your audit.</p> },
+        { q: 'Future semesters', a: <p>Use <Link to="/schedule/courses">Find courses</Link> to see course offerings and add courses to your plan.</p> },
       ]}
     >
       <div className="progress-stats">
@@ -183,24 +183,24 @@ type Form = { task: string; form: string; what: string; signs: string; when: str
 const formGroups: { name: string; forms: Form[] }[] = [
   { name: 'Courses', forms: [
     { task: 'Add a course or switch sections after the deadline', form: 'Course Add, Switch Section or Change Units Request', what: 'Adds you to a course, moves you to another section, or changes units on a variable-unit course after the add deadline.', signs: 'The instructor and your advisor', when: 'After Feb 1. Before that, use Registration.' },
-    { task: 'Sit in on a course without a grade', form: 'Course Audit Request', what: 'Lets you attend a course and get an "O" on your transcript instead of a grade.', signs: 'The instructor and your advisor', when: 'By the add deadline, Feb 1' },
-    { task: 'Take a course pass/no pass', form: 'Pass/No Pass Approval', what: 'Switches a course to pass/no pass so it doesn\'t affect your QPA.', signs: 'Your advisor', when: 'By Apr 5' },
-    { task: 'Withdraw from one course', form: 'Course Withdrawal Request', what: 'Removes you from a course after the drop deadline. A W shows on your transcript.', signs: 'Your advisor', when: 'By Apr 5' },
+    { task: 'Audit a course', form: 'Course Audit Request', what: 'You attend the course and receive an "O" on your transcript instead of a grade.', signs: 'The instructor and your advisor', when: 'By the add deadline, Feb 1' },
+    { task: 'Take a course pass/no pass', form: 'Pass/No Pass Approval', what: 'Changes a course to pass/no pass. The course is not factored into QPA.', signs: 'Your advisor', when: 'By Apr 5' },
+    { task: 'Withdraw from a course', form: 'Course Withdrawal Request', what: 'Removes you from a course after the drop deadline. A W shows on your transcript.', signs: 'Your advisor', when: 'By Apr 5' },
     { task: 'Take a class at Pitt or another Pittsburgh school', form: 'PCHE Cross-Registration', what: 'Registers you for a course at a partner school as part of your CMU tuition.', signs: 'Your advisor and the other school', when: 'Before that school\'s add deadline' },
-    { task: 'Fix an add or drop after the semester ended', form: 'Retroactive Add/Drop Petition', what: 'Asks to change your registration for a past semester, for example a course you attended but were never added to.', signs: 'Your advisor and associate dean', when: 'As soon as you notice' },
+    { task: 'Change registration for a past semester', form: 'Retroactive Add/Drop Petition', what: 'Requests a registration change for a past semester, such as a course you attended but were not added to.', signs: 'Your advisor and associate dean', when: 'As soon as possible' },
   ] },
   { name: 'Leaving and coming back', forms: [
-    { task: 'Take a leave of absence', form: 'Leave of Absence', what: 'Pauses your enrollment for a semester or more. Talk to your advisor first about money and housing.', signs: 'Your advisor and associate dean', when: 'Before the semester starts if you can' },
-    { task: 'Come back from a leave', form: 'Return from Leave of Absence', what: 'Tells the university you\'re returning so you can register.', signs: 'Your associate dean', when: 'Before registration for the semester you return' },
+    { task: 'Take a leave of absence', form: 'Leave of Absence', what: 'Pauses your enrollment for one or more semesters. Discuss financial aid and housing with your advisor first.', signs: 'Your advisor and associate dean', when: 'Before the semester starts, if possible' },
+    { task: 'Return from a leave of absence', form: 'Return from Leave of Absence', what: 'Notifies the university that you are returning so you can register.', signs: 'Your associate dean', when: 'Before registration for the semester you return' },
     { task: 'Withdraw from Carnegie Mellon', form: 'Withdrawal', what: 'Ends your enrollment. Tuition refunds depend on the date.', signs: 'Your associate dean', when: 'Any time' },
   ] },
   { name: 'Your records and privacy', forms: [
-    { task: 'Let a parent or someone else talk to us about your records', form: 'Consent to Release Information', what: 'Gives someone permission to discuss your records with The HUB. For billing only, use Family and emergency contacts instead.', signs: 'You', when: 'Any time', to: '/me/family' },
-    { task: 'Hide your info from the public directory', form: 'Directory Information Restriction', what: 'Keeps your name, email and other directory info private.', signs: 'You', when: 'Any time' },
-    { task: 'See what\'s in your student record', form: 'Request to Review Record', what: 'Asks to see your education records, as FERPA allows.', signs: 'You', when: 'Any time' },
+    { task: 'Allow a parent or someone else to discuss your records', form: 'Consent to Release Information', what: 'Gives someone permission to discuss your records with The HUB. For billing only, use Family and emergency contacts instead.', signs: 'You', when: 'Any time', to: '/me/family' },
+    { task: 'Restrict your directory information', form: 'Directory Information Restriction', what: 'Removes your name, email and other directory information from the public directory.', signs: 'You', when: 'Any time' },
+    { task: 'Review your student record', form: 'Request to Review Record', what: 'Requests access to your education records under FERPA.', signs: 'You', when: 'Any time' },
     { task: 'Update your citizenship status', form: 'Citizenship Status Change', what: 'Updates your record after a change in citizenship.', signs: 'You, with proof of status', when: 'Any time' },
-    { task: 'Get your diploma authenticated', form: 'Diploma Authentication', what: 'Certifies a copy of your diploma, often for jobs or school abroad.', signs: 'You', when: 'After you graduate' },
-    { task: 'Get a letter proving you\'re enrolled', form: 'No form needed', what: 'Request it on the enrollment verification page and it arrives in about a minute.', signs: 'Nobody', when: 'Any time', to: '/academics/verification' },
+    { task: 'Get your diploma authenticated', form: 'Diploma Authentication', what: 'Certifies a copy of your diploma, often required for employment or study abroad.', signs: 'You', when: 'After you graduate' },
+    { task: 'Get proof of enrollment', form: 'No form needed', what: 'Request a letter on the Enrollment verification page. Letters are usually issued within a minute.', signs: 'No signature needed', when: 'Any time', to: '/academics/verification' },
   ] },
 ]
 
@@ -215,18 +215,18 @@ export function Forms() {
   return (
     <Page
       title="Forms"
-      intro="Find the form by what you need to do. Each one says who signs it and when it's due, and you can fill it out here instead of saving a PDF."
+      intro="Forms can be completed online. Each form lists who signs it and the deadline."
       notes={[
-        { q: 'Where do forms go after I submit?', a: <p>Straight to The HUB with the signatures attached. You'll get an email when it's processed, usually within three business days.</p> },
-        { q: 'Don\'t see your form?', a: <p>Doctoral and financial forms are on the <External href="https://www.cmu.edu/hub/forms.html">HUB forms page</External>, or email thehub@andrew.cmu.edu.</p> },
+        { q: 'After you submit', a: <p>Submitted forms go to The HUB with signatures attached. You will receive an email when the form is processed, usually within three business days.</p> },
+        { q: 'Other forms', a: <p>Doctoral and financial forms are on the <External href="https://www.cmu.edu/hub/forms.html">HUB forms page</External>. For other forms, email thehub@andrew.cmu.edu.</p> },
       ]}
     >
       <div className="search-big" style={{ marginBottom: 8 }}>
         <Search size={20} />
-        <input aria-label="Search forms" placeholder="What do you need to do? Try withdraw, pass/no pass or leave" value={q} onChange={e => setQ(e.target.value)} />
+        <input aria-label="Search forms" placeholder="Search forms, e.g. withdraw, pass/no pass, leave" value={q} onChange={e => setQ(e.target.value)} />
       </div>
       {msg && <p className="flash" role="status">{msg}</p>}
-      {filtered.length === 0 && <p className="muted" style={{ marginTop: 16 }}>No form matches “{q}”. Email thehub@andrew.cmu.edu and they'll point you to the right one.</p>}
+      {filtered.length === 0 && <p className="muted" style={{ marginTop: 16 }}>No forms match "{q}". Email thehub@andrew.cmu.edu for help finding a form.</p>}
       {filtered.map(g => (
         <Section key={g.name} title={g.name}>
           {g.forms.map(f => (
@@ -241,8 +241,8 @@ export function Forms() {
                 </dl>
                 <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
                   {f.to
-                    ? <Link className="button" to={f.to}>Go there</Link>
-                    : <button className="button" onClick={() => setMsg(`"${f.form}" would open here as an online form. Filling forms out is turned off in this demo.`)}>Fill out online</button>}
+                    ? <Link className="button" to={f.to}>Open</Link>
+                    : <button className="button" onClick={() => setMsg(`Online forms are disabled in this demo. "${f.form}" would open here.`)}>Complete online</button>}
                 </div>
               </div>
             </details>
