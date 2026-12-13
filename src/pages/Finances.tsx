@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { accountActivity, anticipatedAid, bankAccounts, bankActivity, earnings, form1098T, invoices, loans } from '../data'
 import { useStore } from '../store'
-import { amountDue, date, daysUntil, money, shortDate, downloadSample } from '../utils'
+import { amountDue, date, daysUntil, money, relDay, shortDate, downloadSample } from '../utils'
 import { External, Facts, Page, Section, Status } from '../components/ui'
 
 const SPRING = 'Spring 2027'
@@ -26,7 +26,7 @@ export function Balance() {
     >
       <div className="well" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
         <div>
-          <div className="muted">Due {date(DUE)}{due > 0 ? `, in ${daysUntil(DUE)} days` : ''}</div>
+          <div className="muted">Due {date(DUE)}{due > 0 ? (daysUntil(DUE) >= 0 ? `, ${relDay(DUE)}` : ', past due') : ''}</div>
           <div className="big">{money(due)}</div>
           {paid > 0 && <div className="muted small">Demo payments: {money(paid)}</div>}
         </div>

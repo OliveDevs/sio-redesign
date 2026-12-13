@@ -13,7 +13,16 @@ export const date = (iso: string, opts: Intl.DateTimeFormatOptions = { month: 's
 export const shortDate = (iso: string) => date(iso, { month: 'short', day: 'numeric' })
 export const weekday = (iso: string) => date(iso, { weekday: 'long', month: 'long', day: 'numeric' })
 
-export const daysUntil = (iso: string) => Math.round((parseDate(iso).getTime() - TODAY.getTime()) / 86400000)
+const todayNoon = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate(), 12)
+export const todayIso = () => `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}-${String(TODAY.getDate()).padStart(2, '0')}`
+export const daysUntil = (iso: string) => Math.round((parseDate(iso).getTime() - todayNoon.getTime()) / 86400000)
+export const relDay = (iso: string) => {
+  const n = daysUntil(iso)
+  if (n === 0) return 'today'
+  if (n === 1) return 'tomorrow'
+  if (n === -1) return 'yesterday'
+  return n > 0 ? `in ${n} days` : `${-n} days ago`
+}
 
 export const time = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number)

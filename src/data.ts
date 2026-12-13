@@ -1,6 +1,7 @@
 // All data here is made up. Nothing comes from a real student record.
 
-export const TODAY = new Date('2026-12-04T08:30:00')
+// The demo runs on the real date, so the home page shows what a student would see today.
+export const TODAY = new Date()
 
 export const student = {
   first: 'Diana',

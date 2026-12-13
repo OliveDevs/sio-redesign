@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { CalendarPlus, Check } from 'lucide-react'
 import { fall2026 } from '../data'
 import { courses } from '../catalog'
-import { date, daysUntil, downloadIcs, type CalEvent } from '../utils'
+import { date, daysUntil, downloadIcs, relDay, type CalEvent } from '../utils'
 import { colorFor, Page, Section } from '../components/ui'
 
 const FIRST = '2026-12-07'
@@ -98,12 +98,12 @@ export default function Finals() {
 
   const overlaps = exams.some((a, i) => exams.some((b, j) => i !== j && a.date === b.date && a.time === b.time))
   const maxPerDay = Math.max(...exams.map(a => exams.filter(b => b.date === a.date).length))
-  const first = exams[0]
+  const next = exams.find(e => daysUntil(e.date) >= 0)
 
   return (
     <Page
       title="Final exams"
-      intro={`Fall final exams are Dec 7 to 13. Your first exam is in ${daysUntil(first.date)} days.`}
+      intro={`Fall final exams are Dec 7 to 13. ${next ? `Your next exam is ${relDay(next.date)}.` : 'Your finals are done.'}`}
       actions={<button className="button" onClick={() => downloadIcs('fall-2026-finals.ics', finals.map(toEvent))}><CalendarPlus size={18} />Add all to calendar</button>}
       notes={[
         { q: 'Exam conflicts', a: <p>If two finals are scheduled at the same time, contact both instructors as soon as possible. One will move you to the make-up exam day, Monday, Dec 14.</p> },
