@@ -18,9 +18,9 @@ export function Support() {
       <div className="field"><label htmlFor="support-search">What could use a little help?</label><input className="input" type="search" id="support-search" placeholder="Try getting organized, groceries, software…" value={query} onChange={e => { setQuery(e.target.value); setTopic('All areas') }} /></div>
       <div className="field"><label htmlFor="support-topic">Explore an area</label><select className="input" id="support-topic" value={topic} onChange={e => setTopic(e.target.value as SupportTopic | 'All areas')}><option>All areas</option>{supportTopics.map(t => <option key={t}>{t}</option>)}</select></div>
     </div>
-    <p className="muted small" role="status">{results.length} starting {results.length === 1 ? 'point' : 'points'} · Explore options at your own pace.</p>
+    <p className="muted small" role="status">Showing {results.length} starting {results.length === 1 ? 'point' : 'points'}.</p>
     <div className="support-results">{results.map(r => <article className="support-result" key={r.id}>
-      <span className="hub-eyebrow">{r.topic}</span><h2>{r.need}</h2><p>{r.description}</p>
+      <h2>{r.need}</h2><p>{r.description}</p>
       <p className="muted small"><strong>{r.service}</strong><br />{r.access}</p>
       {r.to ? <Link to={r.to} className="link-arrow">{r.action}<ArrowRight size={16} /></Link> : <External href={r.href!}>{r.action} <ArrowUpRight size={16} /></External>}
     </article>)}</div>

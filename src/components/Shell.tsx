@@ -84,7 +84,6 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className="shell">
         <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
-          <div className="plaid" aria-hidden />
           <div className="nav-inner">
             <Link to="/" className="cmu" aria-label="SIO home">
               <span className="cmu-mark" aria-hidden />

@@ -116,7 +116,7 @@ export function Links() {
         <div className="field"><label htmlFor="resource-search">Find a resource</label><input id="resource-search" type="search" className="input" value={query} onChange={e => setQuery(e.target.value)} placeholder="Try Canvas, housing, financial aid…" /></div>
         <div className="field"><label htmlFor="resource-category">Category</label><select id="resource-category" className="input" value={category} onChange={e => setCategory(e.target.value)}><option>All resources</option>{resourceCategories.map(c => <option key={c}>{c}</option>)}</select></div>
       </div>
-      <p className="muted small" role="status">{filtered.length} of {otherSites.length} resources · External sites open in a new tab.</p>
+      <p className="muted small" role="status">Showing {filtered.length} of {otherSites.length} resources. Each one opens in a new tab.</p>
       {filtered.length === 0 ? <div className="card"><p>No resources match your search.</p><button className="text-button" onClick={() => { setQuery(''); setCategory('All resources') }}>Clear filters</button></div> : <div className="resource-grid">
         {resourceCategories.map(c => {
           const sites = filtered.filter(s => resourceCategory(s.label) === c)
