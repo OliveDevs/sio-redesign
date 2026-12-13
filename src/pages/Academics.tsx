@@ -70,7 +70,7 @@ export function Grades() {
                     <td><div className="course-title">{c.title}</div><div className="course-code">{c.code}</div></td>
                     <td className="num">{c.units}</td>
                     {isCurrent ? <td className="num">{c.midterm}</td> : null}
-                    <td className="num">{c.grade ?? <span className="muted">Dec 21</span>}</td>
+                    <td className="num">{c.grade ?? <span className="muted">Posts Dec 21</span>}</td>
                   </tr>
                 ))}
               </tbody>

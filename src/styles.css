@@ -663,3 +663,5 @@ p a, .muted a, .hint a, .note-body a { text-decoration: underline; text-underlin
   .home-attention { padding: 16px 18px; }
   .theme-label { display: none; }
 }
+/* Fields that sit on the page background rather than inside a card need an edge */
+.support-finder .input, .resource-controls .input { background: var(--card); border-color: var(--line); }
