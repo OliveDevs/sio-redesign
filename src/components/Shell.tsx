@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  BarChart3, Building2, CalendarDays, CircleHelp, FileText, House, Landmark, Menu, Moon, Search, Sun, UserRound, X, type LucideIcon,
+  BarChart3, Building2, CalendarDays, CircleHelp, FileText, House, Landmark, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, UserRound, X, type LucideIcon,
 } from 'lucide-react'
 import { allPages, sectionFor, sections } from '../nav'
 import { otherSites, student } from '../data'
@@ -36,8 +36,20 @@ function useTheme(): [Theme, () => void] {
   return [theme, () => setTheme(t => (t === 'light' ? 'dark' : 'light'))]
 }
 
+// Desktop sidebar can shrink to an icon rail. The choice is kept between visits.
+function useNavCollapsed(): [boolean, () => void] {
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('sio-nav') === 'collapsed' } catch { return false }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('sio-nav', collapsed ? 'collapsed' : 'open') } catch { /* storage unavailable */ }
+  }, [collapsed])
+  return [collapsed, () => setCollapsed(c => !c)]
+}
+
 export default function Shell({ children }: { children: ReactNode }) {
   const [theme, toggleTheme] = useTheme()
+  const [navCollapsed, toggleNav] = useNavCollapsed()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { pathname } = useLocation()
@@ -63,8 +75,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     const open = current?.id === s.id
     return (
       <li key={s.id}>
-        <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`}>
-          <Icon size={20} />{s.label}
+        <NavLink to={s.path} end className={`nav-link ${open ? 'is-open' : ''}`} title={navCollapsed ? s.label : undefined}>
+          <Icon size={20} /><span className="nav-label">{s.label}</span>
         </NavLink>
         {open && s.pages.length > 1 && (
           <ul className="nav-sub">
@@ -81,7 +93,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="skip" href="#content">Skip to content</a>
-      <div className="shell">
+      <div className={`shell ${navCollapsed ? 'nav-collapsed' : ''}`}>
         <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
           <div className="nav-inner">
@@ -95,19 +107,19 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
             <ul className="nav-list">
               <li>
-                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Home</NavLink>
+                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`} title={navCollapsed ? 'Home' : undefined}><House size={20} /><span className="nav-label">Home</span></NavLink>
               </li>
               {main.map(navItem)}
             </ul>
             <div className="nav-foot">
-              <Link to="/me" className="me-card">
+              <Link to="/me" className="me-card" title={navCollapsed ? 'My information' : undefined}>
                 <span className="avatar">{initials}</span>
-                <span style={{ flex: 1, minWidth: 0 }}>
+                <span className="me-text" style={{ flex: 1, minWidth: 0 }}>
                   <span className="me-name" style={{ display: 'block' }}>{preferredName || student.first} {student.last}</span>
                   <span className="me-role">Undergraduate, {student.classYear.toLowerCase()}</span>
                 </span>
               </Link>
-              <button className="text-button small" style={{ padding: '0 12px' }} onClick={reset}>Reset demo</button>
+              <button className="text-button small nav-reset" style={{ padding: '0 12px' }} onClick={reset}>Reset demo</button>
             </div>
           </div>
         </nav>
@@ -115,6 +127,9 @@ export default function Shell({ children }: { children: ReactNode }) {
 
         <div className="main">
           <header className="topbar">
+            <button className="nav-toggle" onClick={toggleNav} aria-label={navCollapsed ? 'Show menu' : 'Hide menu'} aria-expanded={!navCollapsed} title={navCollapsed ? 'Show menu' : 'Hide menu'}>
+              {navCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </button>
             <Link to="/" className="topbar-brand"><span className="cmu-mark" aria-hidden />SIO</Link>
             <div className="topbar-right">
               <button className="search" onClick={() => setSearchOpen(true)} aria-label="Search SIO">

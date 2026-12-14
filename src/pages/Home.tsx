@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BookOpen, ClipboardList, GraduationCap, Landmark, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react'
 import { fall2026, keyDates, spring2027, spring2027Waitlist, student, TODAY, type Course, type Day } from '../data'
 import { featureLog } from '../featureLog'
 import { useStore } from '../store'
@@ -88,12 +88,6 @@ export default function Home() {
       <p className="home-holds">No holds on your account.</p>
     </section>
 
-    <nav className="hub-paths" aria-label="Most used">
-      <Link to="/classes" className="hub-path"><BookOpen size={22} /><span><strong>My classes</strong><small>Rooms and course pages</small></span></Link>
-      <Link to="/academics/grades" className="hub-path"><GraduationCap size={22} /><span><strong>Grades</strong><small>Grades and QPA by semester</small></span></Link>
-      <Link to="/schedule/registration" className="hub-path"><ClipboardList size={22} /><span><strong>Registration</strong><small>Add, drop and waitlists</small></span></Link>
-      <Link to="/finances" className="hub-path"><Landmark size={22} /><span><strong>Finances</strong><small>Your bill, payments and aid</small></span></Link>
-    </nav>
 
     <div className="home-main">
       <section className="hub-today" aria-labelledby="today-heading">
@@ -132,7 +126,6 @@ export default function Home() {
       <p className="home-crisis">Need to talk to someone now? Call Counseling and Psychological Services at <a href="tel:+14122682922">412-268-2922</a>, any time of day.</p>
     </section>
 
-    <nav className="hub-admin" aria-label="Other pages"><span>Also in SIO:</span><Link to="/documents">Documents</Link><Link to="/campus">Campus life</Link><Link to="/help/contacts">Help and contacts</Link><Link to="/help/links">All resources</Link></nav>
     <details className="feature-log"><summary><span className="feature-log-icon"><Sparkles size={17} /></span><span><strong>Changes in this concept</strong><small>{featureLog.filter(f => f.status === 'Prototype').length} prototypes, {featureLog.filter(f => f.status === 'Planned').length} planned</small></span><span className="feature-log-action">See list <ArrowRight size={16} /></span></summary><div className="feature-log-body"><p>This is a design concept with made-up student and course data. Prototype means it works in this demo. Planned means it would need a connection to CMU's systems.</p><ul>{featureLog.map(f => <li key={f.title}><span className={`feature-status ${f.status === 'Planned' ? 'is-planned' : ''}`}>{f.status}</span><span><strong>{f.to && f.to !== '/' ? <Link to={f.to}>{f.title}</Link> : f.title}</strong><small>{f.description}</small></span></li>)}</ul></div></details>
   </div>
 }
