@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, ClipboardList, GraduationCap, Landmark, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ClipboardList, GraduationCap, Landmark, Sparkles } from 'lucide-react'
 import { fall2026, keyDates, spring2027, spring2027Waitlist, student, TODAY, type Course, type Day } from '../data'
 import { featureLog } from '../featureLog'
 import { useStore } from '../store'
@@ -14,6 +14,18 @@ const FINALS_END = '2026-12-14'
 const SPRING_START = '2027-01-19'
 const SPRING_LAST_CLASS = '2027-04-30'
 const BILL_DUE = '2027-01-04'
+
+// Offices students actually go to. Names and links checked on cmu.edu, Dec 14, 2026.
+const SUPPORT = [
+  { name: 'Disability Resources', detail: 'Accommodations for classes and exams', href: 'https://www.cmu.edu/disability-resources/' },
+  { name: 'Counseling and Psychological Services', detail: 'Counseling and mental health support', href: 'https://www.cmu.edu/counseling/index.html' },
+  { name: 'University Health Services', detail: 'Medical appointments and nurse advice', href: 'https://www.cmu.edu/health-services/' },
+  { name: 'Student Academic Success Center', detail: 'Tutoring and success coaching', href: 'https://www.cmu.edu/student-success/' },
+  { name: 'The HUB', detail: 'Billing, financial aid, registration and records', href: 'https://www.cmu.edu/hub/' },
+  { name: 'Career and Professional Development Center', detail: 'Jobs, internships and resume help', href: 'https://www.cmu.edu/career/' },
+  { name: 'CMU Pantry', detail: 'Free groceries and toiletries', href: 'https://www.cmu.edu/student-affairs/resources/cmu-pantry/' },
+  { name: 'Where to go for help', detail: "CMU's full list of student support", href: 'https://www.cmu.edu/student-success/other-resources/need-advice/where-to-go-for-help.html' },
+]
 
 const PHOTO = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg/1280px-Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg'
 const PHOTO_PAGE = 'https://commons.wikimedia.org/wiki/File:Carnegie_Mellon_Hamerschlag_Hall_and_Scott_Hall.jpg'
@@ -51,7 +63,7 @@ export default function Home() {
     .filter(d => !(d.kind === 'money' && springDue > 0))
     .filter(d => !(beforeSpring && d.date === SPRING_START))
     .filter(d => !(inFinals && d.label === 'Final exams'))
-    .slice(0, 3)
+    .slice(0, 6)
 
   const status = inFinals ? `${finalsLeft.length} final${finalsLeft.length > 1 ? 's' : ''} left. Good luck.`
     : beforeSpring ? `Fall is done. Spring classes start ${shortDate(SPRING_START)}.`
@@ -109,12 +121,18 @@ export default function Home() {
 
       <aside className="home-dates" aria-labelledby="dates-heading">
         <h2 id="dates-heading">Coming up</h2>
-        {upcoming.length ? <ul>{upcoming.map(d => <li key={d.label}><strong>{d.label}</strong><span>{shortDate(d.date)}, {relDay(d.date)}</span></li>)}</ul> : <p className="muted">Nothing in the next few weeks.</p>}
+        {upcoming.length ? <ul>{upcoming.map(d => <li key={d.label}><strong>{d.label}</strong><span>{d.end ? `${shortDate(d.date)} to ${d.end.slice(0, 7) === d.date.slice(0, 7) ? Number(d.end.slice(8)) : shortDate(d.end)}` : shortDate(d.date)}, {relDay(d.date)}</span></li>)}</ul> : <p className="muted">Nothing in the next few weeks.</p>}
         <Link to="/schedule/dates" className="link-arrow">All dates <ArrowRight size={16} /></Link>
       </aside>
     </div>
 
-    <nav className="hub-admin" aria-label="Other pages"><span>Also in SIO:</span><Link to="/documents">Documents</Link><Link to="/help/support">Support and benefits</Link><Link to="/campus">Campus life</Link><Link to="/help/links">All resources</Link></nav>
+    <section className="home-support" aria-labelledby="support-heading">
+      <div className="section-head"><h2 id="support-heading">Support</h2><Link to="/help/support" className="link-arrow">All support and benefits <ArrowRight size={16} /></Link></div>
+      <ul>{SUPPORT.map(o => <li key={o.name}><a href={o.href} target="_blank" rel="noreferrer"><strong>{o.name}<ArrowUpRight size={15} aria-hidden="true" /></strong><span>{o.detail}</span><span className="visually-hidden"> (opens cmu.edu)</span></a></li>)}</ul>
+      <p className="home-crisis">Need to talk to someone now? Call Counseling and Psychological Services at <a href="tel:+14122682922">412-268-2922</a>, any time of day.</p>
+    </section>
+
+    <nav className="hub-admin" aria-label="Other pages"><span>Also in SIO:</span><Link to="/documents">Documents</Link><Link to="/campus">Campus life</Link><Link to="/help/contacts">Help and contacts</Link><Link to="/help/links">All resources</Link></nav>
     <details className="feature-log"><summary><span className="feature-log-icon"><Sparkles size={17} /></span><span><strong>Changes in this concept</strong><small>{featureLog.filter(f => f.status === 'Prototype').length} prototypes, {featureLog.filter(f => f.status === 'Planned').length} planned</small></span><span className="feature-log-action">See list <ArrowRight size={16} /></span></summary><div className="feature-log-body"><p>This is a design concept with made-up student and course data. Prototype means it works in this demo. Planned means it would need a connection to CMU's systems.</p><ul>{featureLog.map(f => <li key={f.title}><span className={`feature-status ${f.status === 'Planned' ? 'is-planned' : ''}`}>{f.status}</span><span><strong>{f.to && f.to !== '/' ? <Link to={f.to}>{f.title}</Link> : f.title}</strong><small>{f.description}</small></span></li>)}</ul></div></details>
   </div>
 }
