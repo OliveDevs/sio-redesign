@@ -42,7 +42,8 @@ export default function Courses() {
       if (unitsF === 'full' && c.units < 10) return false
       const okSections = c.sections.filter(s => {
         if (openOnly && s.seats >= s.cap) return false
-        if (days.length && !s.meetings.every(m => m.days.every(d => days.includes(d)))) return false
+        // Days the student wants free: hide sections that meet on any of them.
+        if (days.length && s.meetings.some(m => m.days.some(d => days.includes(d)))) return false
         if (timeF) {
           const start = Math.min(...s.meetings.map(m => minutes(m.start)))
           if (timeF === 'morning' && start >= 12 * 60) return false
@@ -65,7 +66,6 @@ export default function Courses() {
   return (
     <Page
       title="Find courses"
-      intro="Every spring 2027 course, with open seats and what past students said about the workload."
       actions={<Link to="/schedule/plan" className="button button-quiet">Your plan ({planned.length})</Link>}
       bare
     >
@@ -92,26 +92,26 @@ export default function Courses() {
           </select>
           <select className="input" aria-label="Sort" value={sort} onChange={e => setSort(e.target.value as Sort)}>
             <option value="number">Sort by course number</option>
-            <option value="rating">Highest rated first</option>
-            <option value="hours">Lightest workload first</option>
+            <option value="rating">Sort by rating</option>
+            <option value="hours">Sort by hours per week</option>
           </select>
         </div>
         <div className="filters-row">
-          <div className="day-toggle" role="group" aria-label="Only meets on these days">
-            <span className="muted small">Only on</span>
+          <div className="day-toggle" role="group" aria-label="Days to exclude">
+            <span className="muted small">Exclude days</span>
             {DAY_KEYS.map(d => <button key={d} aria-pressed={days.includes(d)} onClick={() => toggleDay(d)}>{DAY_SHORT[d]}</button>)}
           </div>
           <label className="choice"><input type="checkbox" checked={openOnly} onChange={e => setOpenOnly(e.target.checked)} />Has open seats</label>
-          <label className="choice"><input type="checkbox" checked={fits} onChange={e => setFits(e.target.checked)} />Fits my spring schedule</label>
+          <label className="choice"><input type="checkbox" checked={fits} onChange={e => setFits(e.target.checked)} />No conflict with my spring schedule</label>
           {filtered && <button className="text-button" onClick={clear}>Clear filters</button>}
         </div>
       </div>
 
       <p className="muted" aria-live="polite">{results.length} {results.length === 1 ? 'course' : 'courses'}</p>
-      <div className="course-planning-note"><div><strong>Choosing what to take next?</strong><p>Check your remaining degree requirements and future terms in Stellic, then compare sections and build a schedule here. Registration happens in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic <ArrowUpRight size={16} /></a></div>
+      <div className="course-planning-note"><div><strong>Degree requirements</strong><p>Check remaining requirements in Stellic before planning. Register for courses in SIO.</p></div><a href="https://academicaudit.andrew.cmu.edu/" target="_blank" rel="noreferrer">Open Stellic <ArrowUpRight size={16} /><span className="visually-hidden"> (opens in a new tab)</span></a></div>
 
       {results.length === 0 && (
-        <div className="card"><p>Nothing matches these filters. Try fewer days or <button className="text-button" onClick={clear}>clear them all</button>.</p></div>
+        <div className="card"><p>No courses match these filters. <button className="text-button" onClick={clear}>Clear filters</button></p></div>
       )}
 
       {results.slice(0, limit).map(c => (
@@ -122,15 +122,11 @@ export default function Courses() {
               <div className="muted small">{c.code}, {departments[c.dept]}, {c.units} units</div>
             </div>
             <div className="fce" title="Averages from past Faculty Course Evaluations">
-              <span><Clock size={16} />{c.hours} hrs a week</span>
+              <span><Clock size={16} />{c.hours} hrs per week</span>
               <span><Star size={16} />{c.rating.toFixed(1)} of 5</span>
             </div>
           </div>
           <p className="course-desc">{c.desc}</p>
-          <div className="course-availability" aria-label={`Section availability for ${c.code}`}>
-            <strong>At a glance</strong>
-            {c.sections.map(s => <span key={s.id} className={s.seats < s.cap ? 'availability-open' : 'availability-wait'}>Section {s.id}: {s.seats < s.cap ? `${s.cap - s.seats} seats open` : `full · waitlist ${s.waitlist}`}</span>)}
-          </div>
           <ul className="rows sections">
             {c.sections.map(s => {
               const seat = seatState(s)
@@ -147,7 +143,7 @@ export default function Courses() {
                   </div>
                   <div className="num section-side">
                     <Status tone={seat.tone}>{seat.text}</Status>
-                    {clash && <div className="small" style={{ color: 'var(--red)' }}>Overlaps {clash}</div>}
+                    {clash && <div className="small" style={{ color: 'var(--red-ink)' }}>Overlaps {clash}</div>}
                     {inPlan
                       ? <span className="muted small">In your plan</span>
                       : plannedCodes.includes(c.code)
@@ -162,7 +158,7 @@ export default function Courses() {
       ))}
       {results.length > limit && (
         <button className="button button-quiet" style={{ alignSelf: 'center', background: 'var(--card)' }} onClick={() => setLimit(l => l + 10)}>
-          Show more ({results.length - limit} left)
+          Show more ({results.length - limit} remaining)
         </button>
       )}
     </Page>

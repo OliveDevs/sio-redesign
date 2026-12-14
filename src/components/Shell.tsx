@@ -42,9 +42,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false)
   const { pathname } = useLocation()
   const current = sectionFor(pathname)
-  const { reset } = useStore()
+  const { reset, preferredName } = useStore()
 
-  useEffect(() => { setMenuOpen(false); window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { setMenuOpen(false); setSearchOpen(false); window.scrollTo(0, 0) }, [pathname])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,7 +84,6 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className="shell">
         <div className="nav-col">
         <nav className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main">
-          <div className="plaid" aria-hidden />
           <div className="nav-inner">
             <Link to="/" className="cmu" aria-label="SIO home">
               <span className="cmu-mark" aria-hidden />
@@ -96,7 +95,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
             <ul className="nav-list">
               <li>
-                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Overview</NavLink>
+                <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'is-open' : ''}`}><House size={20} />Home</NavLink>
               </li>
               {main.map(navItem)}
             </ul>
@@ -104,7 +103,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               <Link to="/me" className="me-card">
                 <span className="avatar">{initials}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="me-name" style={{ display: 'block' }}>{student.first} {student.last}</span>
+                  <span className="me-name" style={{ display: 'block' }}>{preferredName || student.first} {student.last}</span>
                   <span className="me-role">Undergraduate, {student.classYear.toLowerCase()}</span>
                 </span>
               </Link>
@@ -124,8 +123,8 @@ export default function Shell({ children }: { children: ReactNode }) {
                 <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
               </button>
               <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
-                {theme === 'light' ? <Sun size={16} /> : <Moon size={16} />}
-                {theme === 'light' ? 'Light' : 'Dark'}
+                {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                <span className="theme-label">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
               </button>
               <Link to="/me" className="avatar avatar-sm" aria-label="My information" style={{ color: '#fff', textDecoration: 'none' }}>{initials}</Link>
               <button className="menu-button" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(o => !o)}>
@@ -147,6 +146,33 @@ export default function Shell({ children }: { children: ReactNode }) {
 
 type Item = { label: string; hint: string; to?: string; href?: string; keywords: string }
 
+const stopWords = new Set(['my', 'the', 'a', 'an', 'to', 'for', 'of', 'i', 'how', 'do', 'where', 'is', 'can', 'and', 'in', 'on'])
+
+// Words students type that don't appear in page titles.
+const synonyms: Record<string, string[]> = {
+  bill: ['balance', 'pay', 'invoice', 'tuition'],
+  bills: ['balance', 'pay', 'invoice', 'tuition'],
+  owe: ['balance', 'pay'],
+  money: ['balance', 'pay', 'aid'],
+  tuition: ['balance', 'invoice'],
+  class: ['course', 'classes'],
+  classes: ['course', 'class'],
+  course: ['class'],
+  exam: ['final', 'exams'],
+  exams: ['final', 'exam'],
+  dorm: ['housing', 'room'],
+  room: ['housing'],
+  id: ['card'],
+  name: ['information', 'personal'],
+  address: ['information', 'personal'],
+  gpa: ['grades'],
+  scholarship: ['aid'],
+  loan: ['aid'],
+  register: ['registration'],
+  sign: ['registration'],
+  transcript: ['transcripts'],
+}
+
 function CommandMenu({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
@@ -155,24 +181,28 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
   const listRef = useRef<HTMLUListElement>(null)
 
   const items: Item[] = useMemo(() => [
-    { label: 'Overview', hint: 'Home', to: '/', keywords: 'home dashboard start' },
+    { label: 'Home', hint: 'SIO', to: '/', keywords: 'home dashboard start' },
     ...allPages.map(p => ({ label: p.title, hint: p.section.label, to: p.path, keywords: `${p.section.label} ${p.keywords ?? ''}` })),
     ...otherSites.map(s => ({ label: s.label, hint: 'Opens another CMU site', href: s.href, keywords: 'link external' })),
   ], [])
 
   const results = useMemo(() => {
-    const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
-    if (!terms.length) return items.slice(0, 12)
+    const terms = q.toLowerCase().trim().split(/\s+/).filter(t => t && !stopWords.has(t))
+    if (!terms.length) return q.trim() ? [] : items.slice(0, 12)
     return items
       .map(it => {
         const hay = `${it.label} ${it.keywords}`.toLowerCase()
-        if (!terms.every(t => hay.includes(t))) return null
         const l = it.label.toLowerCase()
-        return { it, score: l.startsWith(terms[0]) ? 0 : l.includes(terms[0]) ? 1 : 2 }
+        // A term counts if it, or a word students use for the same thing, appears.
+        const hits = terms.filter(t => [t, ...(synonyms[t] ?? [])].some(w => hay.includes(w)))
+        if (!hits.length) return null
+        const inLabel = terms.some(t => l.includes(t))
+        return { it, score: (terms.length - hits.length) * 10 + (l.startsWith(terms[0]) ? 0 : inLabel ? 1 : 2) }
       })
       .filter((x): x is { it: Item; score: number } => !!x)
       .sort((a, b) => a.score - b.score)
       .map(x => x.it)
+      .slice(0, 12)
   }, [q, items])
 
   useEffect(() => { input.current?.focus() }, [])
@@ -193,7 +223,7 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
           <input
             ref={input}
             value={q}
-            placeholder="Jump to grades, a payment, your room…"
+            placeholder="Search SIO"
             aria-label="Search pages"
             role="combobox"
             aria-expanded="true"
@@ -208,7 +238,7 @@ function CommandMenu({ onClose }: { onClose: () => void }) {
           />
         </div>
         {results.length === 0 ? (
-          <p className="empty">Nothing matches “{q}”. Try a word like tuition, room or transcript.</p>
+          <p className="empty">No results for "{q}".</p>
         ) : (
           <ul id="cmd-results" role="listbox" ref={listRef}>
             {results.map((it, i) => (

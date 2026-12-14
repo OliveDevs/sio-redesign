@@ -32,7 +32,7 @@ export const sections: Section[] = [
       { path: '/finances', group: 'Student account', title: 'Balance', old: '/sio/#finances-home', keywords: 'finances home amount due bill tuition' },
       { path: '/finances/invoices', group: 'Student account', title: 'Invoices', old: '/sio/#finances-invoices', keywords: 'bill statement' },
       { path: '/finances/activity', group: 'Student account', title: 'Account activity', old: '/sio/mpa/finances/accountactivity', keywords: 'charges transactions' },
-      { path: '/finances/pay', group: 'Payments & banking', title: 'Make a payment', old: '/sio/#finances-paynow', keywords: 'pay now bank' },
+      { path: '/finances/pay', group: 'Payments & banking', title: 'Make a payment', old: '/sio/#finances-paynow', keywords: 'pay now bank bill tuition card' },
       { path: '/finances/bank-accounts', group: 'Payments & banking', title: 'Bank accounts', old: '/sio/mpa/finances/bankaccounts', keywords: 'refund direct deposit' },
       { path: '/finances/bank-activity', group: 'Payments & banking', title: 'Bank account activity', old: '/sio/#finances-bankaccountactivity', keywords: 'refunds payments' },
       { path: '/finances/aid', group: 'Financial aid', title: 'Financial aid', old: 'fao.andrew.cmu.edu (My Student Aid)', keywords: 'grant scholarship award' },

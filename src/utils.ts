@@ -13,7 +13,16 @@ export const date = (iso: string, opts: Intl.DateTimeFormatOptions = { month: 's
 export const shortDate = (iso: string) => date(iso, { month: 'short', day: 'numeric' })
 export const weekday = (iso: string) => date(iso, { weekday: 'long', month: 'long', day: 'numeric' })
 
-export const daysUntil = (iso: string) => Math.round((parseDate(iso).getTime() - TODAY.getTime()) / 86400000)
+const todayNoon = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate(), 12)
+export const todayIso = () => `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}-${String(TODAY.getDate()).padStart(2, '0')}`
+export const daysUntil = (iso: string) => Math.round((parseDate(iso).getTime() - todayNoon.getTime()) / 86400000)
+export const relDay = (iso: string) => {
+  const n = daysUntil(iso)
+  if (n === 0) return 'today'
+  if (n === 1) return 'tomorrow'
+  if (n === -1) return 'yesterday'
+  return n > 0 ? `in ${n} days` : `${-n} days ago`
+}
 
 export const time = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number)
@@ -144,6 +153,16 @@ export function downloadIcs(filename: string, events: CalEvent[]) {
   const a = document.createElement('a')
   a.href = url
   a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function downloadSample(name: string, issued: string) {
+  const blob = new Blob([`SIO REDESIGN - SAMPLE ONLY\n\n${name}\nIssued: ${issued}\n\nThis is a fictional demonstration file, not a CMU document or official record.\n`], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `sample-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

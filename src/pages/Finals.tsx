@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { CalendarPlus, Check } from 'lucide-react'
 import { fall2026 } from '../data'
 import { courses } from '../catalog'
-import { date, daysUntil, downloadIcs, type CalEvent } from '../utils'
+import { date, daysUntil, downloadIcs, relDay, type CalEvent } from '../utils'
 import { colorFor, Page, Section } from '../components/ui'
 
 const FIRST = '2026-12-07'
@@ -63,7 +63,7 @@ export function FinalsWeek({ compact = false }: { compact?: boolean }) {
         )
       })}
     </div>
-    {compact && free.length > 0 && <p className="muted small" style={{ marginTop: 12 }}>Nothing scheduled {free.join(', ').replace(/, ([^,]*)$/, ' or $1')}.</p>}
+    {compact && free.length > 0 && <p className="muted small" style={{ marginTop: 12 }}>No finals {free.join(', ').replace(/, ([^,]*)$/, ' or $1')}.</p>}
     </>
   )
 }
@@ -98,24 +98,24 @@ export default function Finals() {
 
   const overlaps = exams.some((a, i) => exams.some((b, j) => i !== j && a.date === b.date && a.time === b.time))
   const maxPerDay = Math.max(...exams.map(a => exams.filter(b => b.date === a.date).length))
-  const first = exams[0]
+  const next = exams.find(e => daysUntil(e.date) >= 0)
 
   return (
     <Page
       title="Final exams"
-      intro={`Fall finals run Dec 7 to 13. Your first one is in ${daysUntil(first.date)} days.`}
-      actions={<button className="button" onClick={() => downloadIcs('fall-2026-finals.ics', finals.map(toEvent))}><CalendarPlus size={18} />Add all to my calendar</button>}
+      intro={`Fall final exams are Dec 7 to 13. ${next ? `Your next exam is ${relDay(next.date)}.` : 'Your finals are done.'}`}
+      actions={<button className="button" onClick={() => downloadIcs('fall-2026-finals.ics', finals.map(toEvent))}><CalendarPlus size={18} />Add all to calendar</button>}
       notes={[
-        { q: 'Two finals at the same time?', a: <p>Tell both instructors right away. One of them will move you to the make-up exam day, Monday, Dec 14.</p> },
-        { q: 'Exam accommodations', a: <p>If you test with Disability Resources, book your finals in their portal at least a week ahead. Your room and time may differ from the ones here.</p> },
-        { q: 'Rooms can change', a: <p>Rooms are confirmed the week before finals. If yours changes, SIO updates this page and emails you.</p> },
+        { q: 'Exam conflicts', a: <p>If two finals are scheduled at the same time, contact both instructors as soon as possible. One will move you to the make-up exam day, Monday, Dec 14.</p> },
+        { q: 'Exam accommodations', a: <p>Students testing with Disability Resources must book finals in the Disability Resources portal at least one week in advance. Your room and time may differ from those listed here.</p> },
+        { q: 'Room changes', a: <p>Rooms are confirmed the week before finals. If your room changes, this page is updated and you will receive an email.</p> },
       ]}
     >
       <FinalsWeek />
 
       <div className="checks" style={{ marginTop: 20 }}>
         <span><Check size={18} />{overlaps ? 'Two of your exams overlap' : 'None of your exams overlap'}</span>
-        <span><Check size={18} />{maxPerDay > 1 ? `Up to ${maxPerDay} exams on one day` : 'Never more than one exam a day'}</span>
+        <span><Check size={18} />{maxPerDay > 1 ? `Up to ${maxPerDay} exams on one day` : 'No more than one exam per day'}</span>
       </div>
 
       <Section title="Your finals">
@@ -135,13 +135,13 @@ export default function Finals() {
         </ul>
       </Section>
 
-      <Section title="Look up any final">
+      <Section title="All final exams">
         <div className="field" style={{ maxWidth: 440, marginBottom: 16 }}>
           <label htmlFor="fq" className="visually-hidden">Course number or name</label>
-          <input id="fq" className="input" placeholder="Course number or name, like 15-213" value={q} onChange={e => setQ(e.target.value)} />
+          <input id="fq" className="input" placeholder="Course number or name, e.g. 15-213" value={q} onChange={e => setQ(e.target.value)} />
         </div>
-        {shown.length === 0 ? <p className="muted">No fall final matches “{q}”. Some courses end with a paper or project instead.</p> : (
-          <div className="table-wrap">
+        {shown.length === 0 ? <p className="muted">No final exam found for "{q}". Some courses have a final paper or project instead.</p> : (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Table">
             <table>
               <thead><tr><th>Course</th><th>When</th><th className="hide-sm">Room</th></tr></thead>
               <tbody>
@@ -156,7 +156,7 @@ export default function Finals() {
             </table>
           </div>
         )}
-        {!q && <p className="muted small" style={{ marginTop: 12 }}>Showing 8 of {everyone.length}. Search to find any course.</p>}
+        {!q && <p className="muted small" style={{ marginTop: 12 }}>Showing 8 of {everyone.length}. Search by course number or name.</p>}
       </Section>
     </Page>
   )
