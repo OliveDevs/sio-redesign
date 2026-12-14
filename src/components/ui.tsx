@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { pageFor } from '../nav'
 import type { Course, Day } from '../data'
 import { minutes, time } from '../utils'
+import { useCustomize } from '../customize'
 
 export function Page({ title, intro, actions, children, notes, bare }: {
   title?: string
@@ -101,6 +102,7 @@ export function WeekGrid({ courses, dates, today, showTitles = true }: {
   today?: number              // index 0..4 of today, if in this week
   showTitles?: boolean
 }) {
+  const { courseColor } = useCustomize()
   const all = courses.flatMap(c => c.meetings)
   if (!all.length) return null
   const start = Math.floor(Math.min(...all.map(m => minutes(m.start))) / 60) * 60
@@ -138,7 +140,7 @@ export function WeekGrid({ courses, dates, today, showTitles = true }: {
               return (
                 <div
                   key={it.c.code + it.m.section + d}
-                  className={`block ${colorFor(it.ci)}`}
+                  className={`block ${courseColor(it.c.code, it.ci)}`}
                   style={{
                     top: top(it.s) + 1, height: (it.e - it.s) * pxPerMin - 2,
                     left: clash ? `calc(${lane * w}% + 3px)` : undefined,

@@ -3,6 +3,7 @@ import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import Shell from './components/Shell'
 import { Page } from './components/ui'
 import { StoreProvider } from './store'
+import { CustomizeProvider } from './customize'
 import Home from './pages/Home'
 import * as A from './pages/Academics'
 import * as S from './pages/Schedule'
@@ -75,6 +76,7 @@ function NotFound() {
 export default function App() {
   return (
     <StoreProvider>
+    <CustomizeProvider>
       <HashRouter>
         <Shell>
           <Routes>
@@ -84,6 +86,7 @@ export default function App() {
           </Routes>
         </Shell>
       </HashRouter>
+    </CustomizeProvider>
     </StoreProvider>
   )
 }
